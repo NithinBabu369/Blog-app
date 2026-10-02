@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ blog_name }}</title>
+</head>
+
+<body>
+    <nav>
+
+    {% if user.is_authenticated %}
+
+        <span>
+            Welcome, {{ user.username }}
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+
+        <a href="{% url 'create_post' %}">
+            Create Post
+        </a>
+
+        <form
+            method="POST"
+            action="{% url 'logout' %}"
+            style="display: inline;"
+        >
+
+            {% csrf_token %}
+
+            <button type="submit">
+                Logout
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+
+        <a href="{% url 'register' %}">
+            Register
+        </a>
+
+    {% endif %}
+
+</nav>
+
+    <h1>{{ blog_name }}</h1>
+
+    <p>{{ description }}</p>
+
+    <hr>
+
+    <h2>Latest Posts</h2>
+
+{% for post in posts %}
+
+    <article>
+
+        <h3>
+            <a href="{% url 'post_detail' post.slug %}">
+                {{ post.title }}
+            </a>
+        </h3>
+
+        <p>
+            {{ post.content|truncatewords:30 }}
+        </p>
+
+        <small>
+            Published by {{ post.author }}
+            on {{ post.created_at }}
+        </small>
+
+    </article>
+
+    <hr>
+
+{% empty %}
+
+    <p>No posts yet.</p>
+
+{% endfor %}
+</body>
+</html>

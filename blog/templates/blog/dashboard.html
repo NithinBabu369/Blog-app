@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard</title>
+
+</head>
+
+<body>
+
+    <h1>My Dashboard</h1>
+
+    <p>
+        Welcome, {{ user.username }}
+    </p>
+
+    <a href="{% url 'create_post' %}">
+        Create New Post
+    </a>
+
+    <a href="{% url 'home' %}">
+        Home
+    </a>
+
+    <hr>
+
+    <h2>My Posts</h2>
+
+    {% for post in posts %}
+
+        <article>
+
+            <h3>
+                <a href="{% url 'post_detail' post.slug %}">
+                    {{ post.title }}
+                </a>
+            </h3>
+
+            <p>
+                Status: {{ post.get_status_display }}
+            </p>
+
+            <p>
+                Created: {{ post.created_at }}
+            </p>
+
+            <a href="{% url 'edit_post' post.slug %}">
+                Edit
+            </a>
+
+            |
+
+            <a href="{% url 'delete_post' post.slug %}">
+                Delete
+            </a>
+
+        </article>
+
+        <hr>
+
+    {% empty %}
+
+        <p>You haven't created any posts yet.</p>
+
+    {% endfor %}
+
+</body>
+
+</html>
