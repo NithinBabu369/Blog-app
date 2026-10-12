@@ -5,8 +5,7 @@
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Dashboard</title>
 
@@ -30,43 +29,47 @@
 
     <hr>
 
+    <h2>Statistics</h2>
+
+    <p>
+        Total Posts: {{ total_posts }}
+    </p>
+
+    <hr>
+
     <h2>My Posts</h2>
 
     {% for post in posts %}
 
-        <article>
+    <article>
 
-            <h3>
-                <a href="{% url 'post_detail' post.slug %}">
-                    {{ post.title }}
-                </a>
-            </h3>
-
-            <p>
-                Status: {{ post.get_status_display }}
-            </p>
-
-            <p>
-                Created: {{ post.created_at }}
-            </p>
-
-            <a href="{% url 'edit_post' post.slug %}">
-                Edit
+        <h3>
+            <a href="{% url 'post_detail' post.pk %}">
+                {{ post.title }}
             </a>
+        </h3>
 
-            |
+        <p>
+            Created: {{ post.created_at }}
+        </p>
 
-            <a href="{% url 'delete_post' post.slug %}">
-                Delete
-            </a>
+        <a href="{% url 'edit_post' post.pk %}">
+            Edit
+        </a>
 
-        </article>
+        |
 
-        <hr>
+        <a href="{% url 'delete_post' post.pk %}">
+            Delete
+        </a>
+
+    </article>
+
+    <hr>
 
     {% empty %}
 
-        <p>You haven't created any posts yet.</p>
+    <p>You haven't created any posts yet.</p>
 
     {% endfor %}
 

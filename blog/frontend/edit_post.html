@@ -1,0 +1,90 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Edit Post</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'blog/style.css' %}"
+    >
+
+</head>
+
+<body>
+
+    <nav>
+
+        <h2>Django Blog</h2>
+
+        <div>
+
+            <a href="/">
+                Home
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main>
+
+        <h1>
+            Edit Post
+        </h1>
+
+
+        <form id="edit-post-form">
+
+            <input
+                type="text"
+                id="edit-title"
+                placeholder="Post title"
+                required
+            >
+
+
+            <textarea
+                id="edit-content"
+                rows="10"
+                placeholder="Post content"
+                required
+            ></textarea>
+
+
+            <select
+                id="edit-category"
+                required
+            >
+
+                <option value="">
+                    Select Category
+                </option>
+
+            </select>
+
+
+            <button type="submit">
+                Update Post
+            </button>
+
+        </form>
+
+
+        <p id="edit-message"></p>
+
+    </main>
+
+
+    <script
+        src="{% static 'blog/app.js' %}"
+    ></script>
+
+</body>
+
+</html>

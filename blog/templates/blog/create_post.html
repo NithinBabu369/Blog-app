@@ -1,38 +1,90 @@
+{% load static %}
+
 <!DOCTYPE html>
-<html lang="en">
+
+<html>
 
 <head>
 
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
     <title>Create Post</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'blog/style.css' %}"
+    >
 
 </head>
 
 <body>
 
-    <h1>Create New Post</h1>
+    <nav>
 
-    <form method="POST">
+        <h2>Django Blog</h2>
 
-        {% csrf_token %}
+        <div>
 
-        {{ form.as_p }}
+            <a href="/">
+                Home
+            </a>
 
-        <button type="submit">
+            <a href="/login.html">
+                Login
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main>
+
+        <h1>
             Create Post
-        </button>
+        </h1>
 
-    </form>
 
-    <br>
+        <form id="create-post-form">
 
-    <a href="{% url 'home' %}">
-        Back to Home
-    </a>
+            <input
+                type="text"
+                id="post-title"
+                placeholder="Post title"
+                required
+            >
+
+
+            <textarea
+                id="post-content"
+                rows="10"
+                placeholder="Write your post..."
+                required
+            ></textarea>
+
+
+            <select id="post-category" required>
+
+                <option value="">
+                    Select Category
+                </option>
+
+            </select>
+
+
+            <button type="submit">
+                Create Post
+            </button>
+
+        </form>
+
+
+        <p id="post-message"></p>
+
+    </main>
+
+
+    <script
+        src="{% static 'blog/app.js' %}"
+    ></script>
 
 </body>
 

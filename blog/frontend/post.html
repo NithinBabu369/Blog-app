@@ -1,0 +1,87 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Post</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'blog/style.css' %}"
+    >
+
+</head>
+
+<body data-username="{{ user.username|default:'' }}">
+
+    <nav>
+
+        <h2>Django Blog</h2>
+
+        <div>
+
+            <a href="/">
+                Home
+            </a>
+
+            <a href="/login.html">
+                Login
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main>
+
+        <div id="post">Loading post...</div>
+
+
+        <hr>
+
+
+        <h2>
+            Comments
+        </h2>
+
+        <div id="comments">
+
+            Loading comments...
+
+        </div>
+
+
+        {% if user.is_authenticated %}
+        <h3>Add Comment</h3>
+        <form id="comment-form">
+
+            <textarea
+                id="comment-content"
+                rows="5"
+                placeholder="Write a comment..."
+                required
+            ></textarea>
+
+            <button type="submit">
+                Add Comment
+            </button>
+
+        </form>
+        {% else %}
+        <p>Please log in to add a comment.</p>
+        {% endif %}
+
+    </main>
+
+
+    <script
+        src="{% static 'blog/app.js' %}"
+    ></script>
+
+</body>
+
+</html>
