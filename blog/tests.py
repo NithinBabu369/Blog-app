@@ -1,5 +1,7 @@
 import json
+from unittest.mock import patch
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
@@ -92,6 +94,28 @@ class AuthApiTests(TestCase):
 			'Invalid username or password'
 		)
 
+	def test_registered_email_can_be_used_to_sign_in(self):
+		self.client.post(
+			'/api/register/',
+			{
+				'username': 'email-writer',
+				'email': 'writer@example.com',
+				'password': 'N0tCommon-Random!579',
+			}
+		)
+		self.client.post('/api/logout/')
+
+		response = self.client.post(
+			'/api/login/',
+			{
+				'username': 'writer@example.com',
+				'password': 'N0tCommon-Random!579',
+			}
+		)
+
+		self.assertEqual(response.status_code, 200)
+		self.assertIn('_auth_user_id', self.client.session)
+
 
 class BlogWorkflowTests(TestCase):
 
@@ -119,6 +143,46 @@ class BlogWorkflowTests(TestCase):
 		self.assertEqual(
 			self.client.get(f'/api/posts/{self.post.pk}/').status_code,
 			200
+		)
+
+	def test_scriptspace_pages_and_assets_are_served_by_django(self):
+		for page in ('/', '/home.html', '/reader.html', '/write.html', '/auth.html'):
+			response = self.client.get(page)
+			self.assertEqual(response.status_code, 200, page)
+			self.assertContains(
+				response,
+				'/static/blog/scriptspace/css/scriptspace.css'
+			)
+
+		dashboard_response = self.client.get('/dashboard.html')
+		self.assertEqual(dashboard_response.status_code, 302)
+		self.assertEqual(
+			dashboard_response.url,
+			'/auth.html?next=/dashboard.html'
+		)
+
+		self.client.force_login(self.user)
+		self.assertEqual(self.client.get('/dashboard.html').status_code, 200)
+
+	@patch('blog.views.requests.post')
+	def test_ocr_proxy_forwards_image_files_to_fastapi(self, mock_post):
+		mock_post.return_value.status_code = 200
+		mock_post.return_value.json.return_value = {
+			'message': 'OCR processing completed',
+			'combined_text': 'Extracted manuscript text',
+		}
+		uploads = [
+			SimpleUploadedFile('page-1.png', b'image-one', content_type='image/png'),
+			SimpleUploadedFile('page-2.png', b'image-two', content_type='image/png'),
+		]
+
+		response = self.client.post('/api/ocr/', {'files': uploads})
+
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(response.json()['combined_text'], 'Extracted manuscript text')
+		self.assertEqual(
+			[item[0] for item in mock_post.call_args.kwargs['files']],
+			['files', 'files']
 		)
 
 	def test_anonymous_user_cannot_write(self):

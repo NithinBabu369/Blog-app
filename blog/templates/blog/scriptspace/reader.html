@@ -1,0 +1,476 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptSpace — The Obsidian Frequency by Maya Lin</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#094cb2',
+            'primary-container': '#3366cc',
+            'primary-fixed': '#d9e2ff',
+            'on-primary-fixed': '#001946',
+            tertiary: '#6d5e00',
+            'tertiary-fixed': '#f9e37a',
+            'on-tertiary-fixed': '#211b00',
+            surface: '#faf9fa',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f5f3f4',
+            'surface-container': '#efedee',
+            'surface-container-high': '#e9e8e9',
+            'surface-container-highest': '#e3e2e3',
+            'on-surface': '#1b1c1d',
+            'on-surface-variant': '#434653',
+            secondary: '#5a5f63',
+            'secondary-container': '#dfe3e8',
+            'on-secondary-container': '#606569',
+            outline: '#737784',
+            'outline-variant': '#c3c6d5'
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Public Sans', 'sans-serif'],
+            mono: ['Courier Prime', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <!-- Header Bar -->
+  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a class="flex items-center gap-2 group" href="home.html">
+          <span class="font-headline text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">ScriptSpace</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 font-label text-sm">
+          <a class="px-3.5 py-1.5 transition-colors bg-secondary-container text-on-surface font-medium rounded-lg" href="home.html">Home</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="write.html">Write</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
+        <a class="flex items-center gap-3 pl-2" href="auth.html">
+          <span class="hidden sm:inline text-xs font-label font-medium text-on-surface-variant">@curator</span>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-16 bg-surface min-h-[calc(100vh-14rem)]">
+    <div class="flex flex-col w-full">
+      <!-- Archival Context Banner & Reading Progress Bar -->
+      <aside class="sticky top-16 z-40 w-full bg-[#faf9fa]/95 backdrop-blur-md transition-all duration-300">
+        <div class="max-w-5xl mx-auto px-6 py-2.5 flex items-center justify-between text-xs font-label">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6d5e00]/10 text-tertiary font-semibold tracking-wide uppercase text-[10px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Registered Draft
+            </span>
+            <span class="text-on-surface-variant hidden sm:inline">Archive ID: #SS-8842-OBF</span>
+          </div>
+          <div class="flex items-center gap-5">
+            <div class="flex items-center gap-2 text-on-surface-variant">
+              <span class="material-symbols-outlined text-sm">schedule</span>
+              <span>12 min excerpt</span>
+            </div>
+            <button class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors focus:outline-none cursor-pointer" id="bookmark-btn" onclick="toggleBookmark()" title="Save to Archival Library">
+              <span class="material-symbols-outlined text-base" id="bookmark-icon">bookmark_border</span>
+              <span class="hidden md:inline font-medium" id="bookmark-label">Bookmark</span>
+            </button>
+          </div>
+        </div>
+        <div class="w-full bg-surface-container-high h-[2px]">
+          <div class="bg-primary h-[2px] w-0 transition-all duration-150" id="read-progress"></div>
+        </div>
+      </aside>
+
+      <!-- Editorial Masthead Section -->
+      <section class="max-w-5xl mx-auto w-full px-6 pt-12 pb-14 sm:pt-16 sm:pb-20">
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+          <span class="font-label text-xs uppercase tracking-widest text-primary font-semibold bg-primary-fixed/40 px-3 py-1 rounded-full">
+            Feature Screenplay
+          </span>
+          <span class="text-xs font-label text-on-surface-variant">•</span>
+          <span class="text-xs font-label text-on-surface-variant tracking-wider uppercase font-medium">112 Pages</span>
+          <span class="text-xs font-label text-on-surface-variant">•</span>
+          <span class="text-xs font-label text-on-surface-variant">Spec Draft v2.4</span>
+        </div>
+
+        <h1 class="font-headline text-4xl sm:text-5xl md:text-6xl text-on-surface font-normal tracking-tight leading-[1.08] mb-6" id="reader-title">
+          The Obsidian Frequency
+        </h1>
+
+        <!-- Logline / Premise Callout -->
+        <div class="bg-surface-container-low rounded-xl p-6 sm:p-8 mb-10 max-w-4xl relative overflow-hidden">
+          <div class="absolute -right-4 -bottom-4 text-surface-container-highest/60 select-none pointer-events-none">
+            <span class="material-symbols-outlined text-8xl">graphic_eq</span>
+          </div>
+          <p class="font-label uppercase text-[11px] font-semibold tracking-widest text-tertiary mb-2">Premise / Logline</p>
+          <p class="font-headline text-lg sm:text-xl text-on-surface leading-relaxed italic relative z-10">
+            “When an underground broadcast triggers synchronized seismic tremors, an estranged audio engineer must decode the source before the fault line ruptures.”
+          </p>
+        </div>
+
+        <!-- Author Profile Card & Metrics -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-surface-container-lowest rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div class="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div class="relative flex-shrink-0">
+              <img class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-surface-container" alt="Maya Lin portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPJKiBfjEgIjn3Tni3bB9dPU8wtpXg5hUu8V4v05HKYht5hCYZs2GmfqgnZLWhF0hmkRlEDkjLlwLwsi2Y524VTy0DKBdsm0mMe92rygYhUNi7p3_dy8wg3bkBaRLsSQXfn1EInfWMzGDjODrThX6WldVPVouhRHzWyo_F20wZieu1WNlwH7bcXsIrdBaCzpdJ_EqSAiVtndlPc2h7TxVKNfBmjkn44iQh6RmSejZRqkUnGO5QKNeM2A"/>
+              <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-600 ring-2 ring-surface-container-lowest" title="Verified Writer"></span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <h2 class="font-headline text-xl text-on-surface font-semibold" id="reader-author">Maya Lin</h2>
+                <span class="material-symbols-outlined text-primary text-[18px]" title="Guild Verified">verified</span>
+              </div>
+              <p class="text-sm font-body text-on-surface-variant leading-snug">
+                Screenwriter &amp; Sound Designer based in Los Angeles. Nicholl Fellowship Quarterfinalist • WGA Associate.
+              </p>
+              <div class="pt-1 flex items-center gap-4 text-xs font-label text-on-surface-variant">
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">location_on</span> Echo Park, CA</span>
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">library_books</span> 4 Scripts Published</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4 pt-4 lg:pt-0">
+            <div class="flex items-center gap-6 text-xs font-label text-on-surface-variant">
+              <div class="text-left lg:text-right">
+                <span class="block font-headline text-lg text-on-surface font-semibold">3,420</span>
+                <span class="uppercase tracking-wider text-[10px]">Impressions</span>
+              </div>
+              <div class="w-px h-6 bg-surface-container-highest"></div>
+              <div class="text-left lg:text-right">
+                <span class="block font-headline text-lg text-on-surface font-semibold">Oct 28</span>
+                <span class="uppercase tracking-wider text-[10px]">Archived</span>
+              </div>
+              <div class="w-px h-6 bg-surface-container-highest"></div>
+              <div class="text-left lg:text-right">
+                <span class="block font-headline text-lg text-on-surface font-semibold">24</span>
+                <span class="uppercase tracking-wider text-[10px]">Notes</span>
+              </div>
+            </div>
+            <button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_2px_8px_rgba(9,76,178,0.25)] cursor-pointer" onclick="openContactModal()">
+              <span class="material-symbols-outlined text-base">mail</span>
+              <span>Contact Author</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Physical Screenplay Paper Canvas -->
+      <section class="w-full bg-surface-container-low py-12 sm:py-16">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6">
+          <article class="bg-surface-container-lowest rounded-xl shadow-md p-8 sm:p-14 md:p-20 text-[#121212] font-mono selection:bg-primary-fixed selection:text-on-primary-fixed relative">
+            <div class="flex items-center justify-between text-[11px] tracking-wider text-secondary mb-12 select-none uppercase font-sans">
+              <span>ScriptSpace Digital Archive</span>
+              <span>Page 1 of 112 • Draft 2.4</span>
+            </div>
+
+            <!-- Screenplay Text Body -->
+            <div class="space-y-6 whitespace-pre-wrap text-[13px] sm:text-[14px] leading-relaxed tracking-normal font-mono" id="reader-content" style="font-family: 'Courier Prime', Courier, 'Courier New', monospace;">
+              <p class="font-bold tracking-wider">FADE IN:</p>
+              <p class="font-bold tracking-wider pt-2">
+                EXT. SVALBARD DEEP STORAGE FACILITY - NIGHT
+              </p>
+              <p class="leading-relaxed">
+                Permafrost winds sheer against corrugated gunmetal titanium. No moon. The Arctic archipelago is a void carved entirely out of frost and frozen silence.
+              </p>
+              <p class="leading-relaxed">
+                Two hundred feet below the plateau, a single seismic sensor beacon pulses an erratic amber blink: <span class="tracking-widest">PULSE. PAUSE. PULSE-PULSE.</span>
+              </p>
+              <p class="font-bold tracking-wider pt-4">
+                INT. SENSOR VAULT - CONTINUOUS
+              </p>
+              <p class="leading-relaxed">
+                Racks of rack-mounted signal converters hum a low G-flat. 
+              </p>
+              <p class="leading-relaxed">
+                DR. ARLO CHEN (40s, parka dusted in crystalline hoarfrost, fingerless wool gloves) sits hunched before a vintage Nagra IV-S analog recorder connected to a spectral hydrophone.
+              </p>
+              <p class="leading-relaxed">
+                The needle on the mechanical VU meter is pinned into red. It does not twitch with ambient vibration; it vibrates in strict, rhythmic cadences.
+              </p>
+
+              <div class="max-w-md mx-auto text-left pl-6 sm:pl-16 space-y-1 pt-2">
+                <p class="font-bold tracking-widest uppercase pl-16">ARLO</p>
+                <p class="italic text-xs pl-12 text-secondary">(whispering into comms)</p>
+                <p class="leading-normal">
+                  Maya. Tell me you’re seeing the telemetry feed from Longyearbyen.
+                </p>
+              </div>
+
+              <div class="max-w-md mx-auto text-left pl-6 sm:pl-16 space-y-1 pt-2">
+                <p class="font-bold tracking-widest uppercase pl-16">MAYA (O.S.)</p>
+                <p class="italic text-xs pl-12 text-secondary">(over static burst)</p>
+                <p class="leading-normal">
+                  It’s not telemetry, Arlo. Look at the spectral envelope. Someone isn’t broadcasting through the ice.
+                </p>
+              </div>
+
+              <p class="leading-relaxed pt-2">
+                Arlo leans in close. His breath fogs the glass monitor screen.
+              </p>
+
+              <div class="max-w-md mx-auto text-left pl-6 sm:pl-16 space-y-1 pt-2">
+                <p class="font-bold tracking-widest uppercase pl-16">ARLO</p>
+                <p class="leading-normal">
+                  Then where is it originating?
+                </p>
+              </div>
+
+              <div class="max-w-md mx-auto text-left pl-6 sm:pl-16 space-y-1 pt-2">
+                <p class="font-bold tracking-widest uppercase pl-16">MAYA (O.S.)</p>
+                <p class="leading-normal">
+                  The mantle. Forty kilometers below the seabed. It’s an infrasonic loop. And it’s speeding up.
+                </p>
+              </div>
+
+              <p class="leading-relaxed pt-2">
+                A SUDDEN JOLT.
+              </p>
+              <p class="leading-relaxed">
+                Dust cascades from the rivet joints in the reinforced ceiling. The analog tape spool spins frantically, spitting ribbon onto the steel deck floor.
+              </p>
+
+              <div class="max-w-md mx-auto text-left pl-6 sm:pl-16 space-y-1 pt-2">
+                <p class="font-bold tracking-widest uppercase pl-16">ARLO</p>
+                <p class="italic text-xs pl-12 text-secondary">(lungs seizing)</p>
+                <p class="leading-normal">
+                  The resonance... it just matched the building’s shear frequency.
+                </p>
+              </div>
+
+              <p class="text-right font-bold tracking-wider pt-6">CUT TO:</p>
+            </div>
+
+            <!-- Archival Bottom Footnote -->
+            <div class="mt-14 pt-8 bg-surface-container-low/40 rounded-lg p-5 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-on-surface-variant">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-tertiary text-lg">auto_stories</span>
+                <span>You have completed reading the curated preview excerpt.</span>
+              </div>
+              <button class="text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer" onclick="openFullDraftNotification()">
+                Request Complete 112-Page Master Draft
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Reader Controls Utility Dock -->
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-4 px-2">
+            <div class="flex items-center gap-2 text-xs font-label text-on-surface-variant">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>Draft format compliant with WGA Standard Guidelines</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface text-xs font-label font-medium hover:bg-surface-container-high transition-colors flex items-center gap-1.5 cursor-pointer" onclick="copyExcerptLink()">
+                <span class="material-symbols-outlined text-sm">share</span>
+                <span>Share Excerpt</span>
+              </button>
+              <button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface text-xs font-label font-medium hover:bg-surface-container-high transition-colors flex items-center gap-1.5 cursor-pointer" onclick="downloadPdfPrompt()">
+                <span class="material-symbols-outlined text-sm">download</span>
+                <span>Download PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Discussion & Editorial Feedback Section -->
+      <section class="max-w-4xl mx-auto w-full px-6 py-16 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
+          <div>
+            <h2 class="font-headline text-3xl text-on-surface font-semibold tracking-tight">Discussion</h2>
+            <p class="font-label text-xs text-on-surface-variant uppercase tracking-wider mt-1">24 Community Notes • Peer Review Thread</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-label text-on-surface-variant">
+            <span>Sort by:</span>
+            <button class="font-semibold text-primary underline underline-offset-4 cursor-pointer">Top Rated</button>
+            <span>•</span>
+            <button class="hover:text-on-surface transition-colors cursor-pointer">Most Recent</button>
+          </div>
+        </div>
+
+        <!-- Leave a Note Form -->
+        <div class="bg-surface-container-lowest rounded-2xl p-6 sm:p-7 shadow-sm mb-12">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-headline text-xs font-bold">
+              C
+            </div>
+            <div>
+              <span class="font-label text-xs font-semibold text-on-surface">Curator Note</span>
+              <span class="text-xs font-label text-on-surface-variant block">Sharing constructive notes for Maya Lin</span>
+            </div>
+          </div>
+          <div class="relative">
+            <textarea class="w-full text-on-surface text-sm font-body placeholder:text-on-surface-variant/60 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-primary/20 bg-surface-container-low transition-all resize-y" id="comment-input" placeholder="Leave a note or feedback for the writer regarding pacing, tone, or narrative structure..." rows="3"></textarea>
+          </div>
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-4 text-xs font-label text-on-surface-variant">
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">visibility</span> Public critique</span>
+              <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">markdown</span> Formatting supported</span>
+            </div>
+            <button class="px-5 py-2 rounded-xl text-xs font-label font-semibold bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-sm flex items-center gap-1.5 cursor-pointer" onclick="postNewComment()">
+              <span class="material-symbols-outlined text-sm">send</span>
+              <span>Post Comment</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Threaded Reader Comments -->
+        <div class="space-y-6" id="comments-container">
+          <!-- Comment 1 -->
+          <div class="bg-surface-container-lowest rounded-xl p-6 transition-all hover:bg-surface-container-low/50">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <img class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container" alt="Marcus Vance" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0q5BQdh2xXvJeaZZP-qlMA-ImrblUayz1iKhZqPHO6IiV0o-gxq1VbPbWHG0Wslv9mPZKMSskw41Zgfk7Uk5sYalp-fNNSHWRVhXwIQAr-S1Of1OCPPkyoyxKvVZ2_LW6-rrfLVKY45P9jrLz0SHLVgoAK1X5wv7UPcjyECjfTPsGm9rtNMxAJ0CQSgvJ_KcsLEzyMF5tkJm0elLnUAiTMtTBJPoKG_oCVqSlTnZQqSUM3PB2B1hWuw"/>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-label text-sm font-semibold text-on-surface">Marcus Vance</span>
+                    <span class="bg-surface-container-high px-2 py-0.5 rounded text-[10px] font-label text-on-surface-variant uppercase font-medium">Producer</span>
+                  </div>
+                  <span class="text-[11px] font-label text-on-surface-variant">3 days ago • Verified Reader</span>
+                </div>
+              </div>
+              <button class="text-on-surface-variant hover:text-on-surface text-xs flex items-center gap-1">
+                <span class="material-symbols-outlined text-base">more_horiz</span>
+              </button>
+            </div>
+            <p class="mt-4 text-sm font-body text-on-surface leading-relaxed">
+              The pacing here is relentless. Having Maya’s first dialogue cues delivered strictly over comms while Arlo watches the mechanical needle peg creates immense spatial tension. It recalls the best parts of early Michael Crichton coupled with modern sound design. Would love to see how page 45 resolves this motif.
+            </p>
+            <div class="mt-4 flex items-center gap-4 text-xs font-label text-on-surface-variant">
+              <button class="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm">thumb_up</span>
+                <span>42</span>
+              </button>
+              <button class="hover:text-primary transition-colors font-medium cursor-pointer">Reply</button>
+            </div>
+            <div class="mt-5 ml-6 sm:ml-10 pl-4 border-l-2 border-surface-container-highest space-y-4">
+              <div class="bg-surface-container-low/80 rounded-xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="font-label text-xs font-semibold text-on-surface">Maya Lin</span>
+                  <span class="bg-primary/10 text-primary px-2 py-0.2 rounded-full text-[10px] font-semibold">Author</span>
+                  <span class="text-[11px] font-label text-on-surface-variant">• 2 days ago</span>
+                </div>
+                <p class="text-xs font-body text-on-surface leading-relaxed">
+                  Thank you, Marcus! That analog versus deep-earth resonance was the core image that kicked off the entire script outline. In Act II, that audio recording becomes their only navigational tool.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comment 2 -->
+          <div class="bg-surface-container-lowest rounded-xl p-6 transition-all hover:bg-surface-container-low/50">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <img class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container" alt="Julian Thorne" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoMjlrdOTwS1RNOu_b8ZCl0l8ctZzXrdNB-NQiphEse_4zDPct5hKWFwhoQL6i1Co_vQFssN6rMlDjbnfKRFqA-P-LexVOHhNg9JPqumjwLVl-xStPQWbuEnZcQRrFtTsuPHHBiwyz5Uuw9jAmYjNY7v6JhP24abm56rNhnga90mRiR29otCPJW_07vTcZfgcakUgWGfQF85F4z9Zgf37M2vrWLZjY1k8cVpkQ33brkx_SPknziFgsdg"/>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-label text-sm font-semibold text-on-surface">Julian Thorne</span>
+                    <span class="bg-surface-container-high px-2 py-0.5 rounded text-[10px] font-label text-on-surface-variant uppercase font-medium">Composer</span>
+                  </div>
+                  <span class="text-[11px] font-label text-on-surface-variant">5 days ago</span>
+                </div>
+              </div>
+              <button class="text-on-surface-variant hover:text-on-surface text-xs flex items-center gap-1">
+                <span class="material-symbols-outlined text-base">more_horiz</span>
+              </button>
+            </div>
+            <p class="mt-4 text-sm font-body text-on-surface leading-relaxed">
+              “G-flat hum.” Few screenwriters write sonic cues that directors and sound teams can immediately interpret as physical tone. Superb economy of words on page 1.
+            </p>
+            <div class="mt-4 flex items-center gap-4 text-xs font-label text-on-surface-variant">
+              <button class="flex items-center gap-1 hover:text-primary transition-colors cursor-pointer">
+                <span class="material-symbols-outlined text-sm">thumb_up</span>
+                <span>19</span>
+              </button>
+              <button class="hover:text-primary transition-colors font-medium cursor-pointer">Reply</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Contact Author Modal -->
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" id="contact-modal">
+    <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl transform transition-transform duration-200 scale-95" id="modal-card">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <span class="font-label text-xs uppercase tracking-wider text-tertiary font-semibold">Direct Inquiry</span>
+          <h3 class="font-headline text-2xl text-on-surface font-semibold">Contact Maya Lin</h3>
+          <p class="text-xs font-body text-on-surface-variant mt-0.5">Regarding representation, optioning rights, or notes on “The Obsidian Frequency”.</p>
+        </div>
+        <button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer" onclick="closeContactModal()">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      </div>
+      <form class="space-y-4" onsubmit="handleContactSubmit(event)">
+        <div>
+          <label class="block font-label text-xs font-semibold text-on-surface mb-1">Your Full Name &amp; Title</label>
+          <input class="w-full text-xs font-body bg-surface-container-low text-on-surface rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="e.g. Sarah Jenkins (Literary Manager, CAA)" required type="text"/>
+        </div>
+        <div>
+          <label class="block font-label text-xs font-semibold text-on-surface mb-1">Your Professional Email</label>
+          <input class="w-full text-xs font-body bg-surface-container-low text-on-surface rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder="sarah@agency.com" required type="email"/>
+        </div>
+        <div>
+          <label class="block font-label text-xs font-semibold text-on-surface mb-1">Inquiry Purpose</label>
+          <select class="w-full text-xs font-body bg-surface-container-low text-on-surface rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary/20">
+            <option>Optioning / Rights Inquiry</option>
+            <option>Representation Interest</option>
+            <option>Script Consultation &amp; Collaboration</option>
+            <option>Editorial Notes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-label text-xs font-semibold text-on-surface mb-1">Message</label>
+          <textarea class="w-full text-xs font-body bg-surface-container-low text-on-surface rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none" placeholder="Write a confidential note to the author..." required rows="3"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button class="px-4 py-2 rounded-xl text-xs font-label font-medium text-on-surface-variant hover:text-on-surface cursor-pointer" onclick="closeContactModal()" type="button">Cancel</button>
+          <button class="px-5 py-2.5 rounded-xl text-xs font-label font-semibold bg-gradient-to-r from-primary to-primary-container text-white shadow-sm hover:opacity-95 cursor-pointer" type="submit">
+            Transmit Inquiry
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="w-full bg-surface-container-lowest mt-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
+        <span class="font-headline text-base font-semibold tracking-tight text-on-surface">ScriptSpace</span>
+        <span class="text-xs font-label text-secondary">© 2025 ScriptSpace Archival Publishing. All rights reserved.</span>
+      </div>
+      <nav class="flex flex-wrap items-center justify-center gap-6 font-label text-xs text-secondary">
+        <a class="hover:text-on-surface transition-colors" href="home.html">Reader</a>
+        <a class="hover:text-on-surface transition-colors" href="dashboard.html">Library</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Terms</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Privacy</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Standards</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{% static 'blog/scriptspace/js/scriptspace.js' %}"></script>
+</body>
+</html>

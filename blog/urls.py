@@ -5,6 +5,11 @@ from .views import ocr_proxy
 
 urlpatterns = [
     path('', views.frontend_home, name='home'),
+    path('home.html', views.frontend_home, name='scriptspace_home'),
+    path('reader.html', views.scriptspace_reader, name='scriptspace_reader'),
+    path('write.html', views.scriptspace_write, name='scriptspace_write'),
+    path('auth.html', views.scriptspace_auth, name='scriptspace_auth'),
+    path('dashboard.html', views.dashboard, name='scriptspace_dashboard'),
     path('posts/<int:post_id>/', views.post_detail, name='post_detail'),
     path('create/', views.create_post, name='create_post'),
     path('dashboard/', views.dashboard, name='dashboard'),

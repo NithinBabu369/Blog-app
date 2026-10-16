@@ -1,0 +1,252 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptSpace — Welcome &amp; Author Registry</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#094cb2',
+            'primary-container': '#3366cc',
+            'primary-fixed': '#d9e2ff',
+            'on-primary-fixed': '#001946',
+            tertiary: '#6d5e00',
+            'tertiary-fixed': '#f9e37a',
+            'on-tertiary-fixed': '#211b00',
+            surface: '#faf9fa',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f5f3f4',
+            'surface-container': '#efedee',
+            'surface-container-high': '#e9e8e9',
+            'surface-container-highest': '#e3e2e3',
+            'on-surface': '#1b1c1d',
+            'on-surface-variant': '#434653',
+            secondary: '#5a5f63',
+            'secondary-container': '#dfe3e8',
+            'on-secondary-container': '#606569',
+            outline: '#737784',
+            'outline-variant': '#c3c6d5'
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Public Sans', 'sans-serif'],
+            mono: ['Courier Prime', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+  <!-- Minimal Brand Navigation Bar -->
+  <header class="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+    <a class="flex items-center gap-2 group text-decoration-none" href="home.html">
+      <span class="font-headline text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">ScriptSpace</span>
+    </a>
+    <a class="text-xs font-label text-secondary hover:text-on-surface flex items-center gap-1 transition-colors" href="home.html">
+      <span class="material-symbols-outlined text-sm">arrow_back</span>
+      <span>Return to Discovery</span>
+    </a>
+  </header>
+
+  <main class="w-full min-h-[calc(100vh-8rem)] bg-surface flex flex-col justify-center items-center px-6">
+    <div class="flex flex-col w-full py-6 md:py-12 items-center justify-center">
+      <div class="w-full max-w-xl mx-auto flex flex-col items-center">
+        <!-- Brand Emblem & Monogram -->
+        <div class="mb-8 flex flex-col items-center text-center">
+          <div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center mb-4 transition-transform duration-300 hover:scale-105">
+            <span class="font-headline italic text-2xl text-primary font-semibold select-none">§</span>
+          </div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-label text-[11px] uppercase tracking-[0.2em] text-tertiary font-semibold">Folio Edition № 04</span>
+            <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+            <span class="font-label text-[11px] uppercase tracking-[0.18em] text-secondary">Registry</span>
+          </div>
+          <h1 class="font-headline text-3xl md:text-4xl text-on-surface tracking-tight font-normal leading-snug">
+            Welcome to ScriptSpace
+          </h1>
+          <p class="font-body text-secondary text-sm md:text-base mt-2 max-w-md mx-auto leading-relaxed">
+            A curated sanctuary for screenplays, prose, and literary manuscripts.
+          </p>
+        </div>
+
+        <!-- Main Editorial Card -->
+        <div class="w-full bg-surface-container-lowest rounded-xl shadow-[0_20px_50px_-15px_rgba(27,28,29,0.06)] p-8 md:p-12 transition-all">
+          <!-- Segmented Mode Selector -->
+          <div class="w-full bg-surface-container-low p-1.5 rounded-lg flex relative mb-8" role="tablist">
+            <button aria-selected="true" class="flex-1 py-2.5 text-xs md:text-sm font-label font-medium rounded-md transition-all duration-200 text-on-surface bg-surface-container-lowest shadow-sm flex items-center justify-center gap-1.5 cursor-pointer" id="tab-signin" onclick="switchAuthMode('signin')" role="tab" type="button">
+              <span class="material-symbols-outlined text-base text-primary">edit_note</span>
+              Sign In
+            </button>
+            <button aria-selected="false" class="flex-1 py-2.5 text-xs md:text-sm font-label font-medium rounded-md transition-all duration-200 text-secondary hover:text-on-surface flex items-center justify-center gap-1.5 cursor-pointer" id="tab-signup" onclick="switchAuthMode('signup')" role="tab" type="button">
+              <span class="material-symbols-outlined text-base">ink_pen</span>
+              Create Account
+            </button>
+          </div>
+
+          <!-- Sign In Form -->
+          <form class="flex flex-col space-y-5" id="form-signin" onsubmit="event.preventDefault(); handleSignInSubmit();">
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="font-label text-xs uppercase tracking-wider font-medium text-on-surface-variant" for="signin-email">
+                  Author Identity / Email
+                </label>
+                <span class="text-[11px] text-secondary font-label">Institutional or personal</span>
+              </div>
+              <div class="relative">
+                <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm px-4 py-3 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all font-body" id="signin-email" placeholder="author@example.com" required type="email"/>
+              </div>
+              <p class="hidden text-xs text-red-600 font-body pt-0.5" id="signin-email-error">Please provide an accredited author email address.</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="font-label text-xs uppercase tracking-wider font-medium text-on-surface-variant" for="signin-password">
+                  Cipher / Password
+                </label>
+                <a class="font-body text-xs text-primary hover:text-primary-container transition-colors underline-offset-4 hover:underline" href="javascript:void(0)">
+                  Forgot password?
+                </a>
+              </div>
+              <div class="relative flex items-center">
+                <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm px-4 py-3 pr-16 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all font-body tracking-wider" id="signin-password" placeholder="Enter your password" required type="password"/>
+                <button class="absolute right-3 text-xs font-label text-secondary hover:text-on-surface px-2 py-1 transition-colors cursor-pointer" onclick="togglePasswordVisibility('signin-password', this)" type="button">
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center pt-1">
+              <label class="flex items-center gap-3 cursor-pointer select-none">
+                <input checked class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary bg-surface-container-low" type="checkbox"/>
+                <span class="font-body text-xs text-secondary">Retain credentials on this workstation</span>
+              </label>
+            </div>
+
+            <div class="pt-2">
+              <button class="w-full py-3.5 px-6 rounded-lg bg-gradient-to-r from-primary to-primary-container text-white font-label text-xs uppercase tracking-widest font-semibold hover:shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer" type="submit">
+                <span>Enter Studio</span>
+                <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">arrow_forward</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Create Account Form (Initially Hidden) -->
+          <form class="hidden flex flex-col space-y-5" id="form-signup" onsubmit="event.preventDefault(); handleSignUpSubmit();">
+            <div class="space-y-1.5">
+              <div class="flex justify-between items-center">
+                <label class="font-label text-xs uppercase tracking-wider font-medium text-on-surface-variant" for="signup-name">
+                  Legal or Pen Name
+                </label>
+                <span class="text-[11px] text-tertiary font-label flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[13px]">verified_user</span> Pseudonyms allowed
+                </span>
+              </div>
+              <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm px-4 py-3 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all font-body" id="signup-name" placeholder="e.g. Elena Ferrante or David M." required type="text"/>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="font-label text-xs uppercase tracking-wider font-medium text-on-surface-variant" for="signup-email">
+                Primary Email Address
+              </label>
+              <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm px-4 py-3 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all font-body" id="signup-email" placeholder="author@pen-collective.org" required type="email"/>
+            </div>
+
+            <div class="space-y-2">
+              <label class="font-label text-xs uppercase tracking-wider font-medium text-on-surface-variant" for="signup-password">
+                Draft Cipher
+              </label>
+              <div class="relative flex items-center">
+                <input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline text-sm px-4 py-3 pr-16 rounded-lg focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all font-body tracking-wider" id="signup-password" oninput="assessPasswordStrength(this.value)" placeholder="Minimum 10 glyphs" required type="password"/>
+                <button class="absolute right-3 text-xs font-label text-secondary hover:text-on-surface px-2 py-1 transition-colors cursor-pointer" onclick="togglePasswordVisibility('signup-password', this)" type="button">
+                  Show
+                </button>
+              </div>
+              <div class="space-y-1.5 pt-1">
+                <div class="grid grid-cols-4 gap-1.5">
+                  <div class="h-1 rounded-full bg-surface-container-high transition-colors" id="bar-1"></div>
+                  <div class="h-1 rounded-full bg-surface-container-high transition-colors" id="bar-2"></div>
+                  <div class="h-1 rounded-full bg-surface-container-high transition-colors" id="bar-3"></div>
+                  <div class="h-1 rounded-full bg-surface-container-high transition-colors" id="bar-4"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-secondary font-label">
+                  <span id="strength-label">Security complexity: archival grade</span>
+                  <span>10+ characters, 1 numeral</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 pt-1">
+              <input checked class="mt-1 w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary bg-surface-container-low" id="terms-check" required type="checkbox"/>
+              <label class="font-body text-xs text-secondary leading-relaxed cursor-pointer select-none" for="terms-check">
+                I accept the <a class="text-on-surface underline hover:text-primary transition-colors" href="javascript:void(0)">Manuscript Curation Protocol</a> and affirm ownership of all attributed intellectual rights.
+              </label>
+            </div>
+
+            <div class="pt-2">
+              <button class="w-full py-3.5 px-6 rounded-lg bg-gradient-to-r from-primary to-primary-container text-white font-label text-xs uppercase tracking-widest font-semibold hover:shadow-md hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2 group cursor-pointer" type="submit">
+                <span>Inscribe Registry</span>
+                <span class="material-symbols-outlined text-base transition-transform group-hover:translate-x-1">auto_stories</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Divider -->
+          <div class="relative my-8 flex items-center justify-center">
+            <div class="w-full h-px bg-surface-container"></div>
+            <span class="absolute bg-surface-container-lowest px-4 font-headline italic text-xs text-secondary">
+              or continue with
+            </span>
+          </div>
+
+          <!-- SSO Gateways -->
+          <div class="grid grid-cols-2 gap-3.5">
+            <button class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-all text-xs font-label font-medium cursor-pointer" onclick="window.ScriptSpace.showToast('Connecting via Google Workspace SSO...')" type="button">
+              <svg class="w-4 h-4" viewbox="0 0 24 24">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"></path>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"></path>
+              </svg>
+              <span>Google Workspace</span>
+            </button>
+            <button class="flex items-center justify-center gap-2.5 py-3 px-4 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface transition-all text-xs font-label font-medium cursor-pointer" onclick="window.ScriptSpace.showToast('Connecting via Apple ID Enclave...')" type="button">
+              <svg class="w-4 h-4 fill-current" viewbox="0 0 170 170">
+                <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.69-3.04-7.58-7.77-11.66-14.2-5.71-9.01-10.22-19.16-13.52-30.45-3.3-11.29-4.96-21.72-4.96-31.28 0-14.54 3.73-26.69 11.2-36.43 7.46-9.74 16.79-14.74 27.97-15 4.35 0 9.4 1.13 15.15 3.39 5.75 2.26 9.38 3.45 10.88 3.57 1.83-.24 5.69-1.48 11.58-3.73 5.89-2.25 10.89-3.23 15.01-2.94 13.24.96 23.63 5.61 31.18 13.97-11.53 6.96-17.18 16.48-16.95 28.56.24 9.5 3.86 17.51 10.86 24.03 7 6.52 15.34 10.15 25.02 10.89-2.07 6.22-4.48 12.35-7.22 18.39zm-35.34-106.87c0-6.73 2.45-13.12 7.35-19.17 4.9-6.05 11.08-10.05 18.54-12 1.04 6.73-.24 13.3-3.85 19.71-3.61 6.41-8.77 10.74-15.48 13-1.07-.54-2.88-.93-5.43-1.18-.75-.12-1.13-.24-1.13-.36z"></path>
+              </svg>
+              <span>Apple ID</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Archival Reassurance -->
+        <div class="mt-8 flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left bg-surface-container-low px-5 py-3.5 rounded-xl max-w-lg">
+          <span class="material-symbols-outlined text-tertiary text-xl shrink-0">history_edu</span>
+          <p class="font-body text-xs text-secondary leading-relaxed">
+            Writing under a pseudonym? ScriptSpace supports encrypted pen names, dual-blind review, and cryptographic draft attribution.
+          </p>
+        </div>
+
+        <div class="mt-10 flex items-center justify-center gap-6 text-[11px] font-label text-secondary tracking-wider">
+          <a class="hover:text-primary transition-colors" href="javascript:void(0)">COLOPHON</a>
+          <span>·</span>
+          <a class="hover:text-primary transition-colors" href="javascript:void(0)">EDITORIAL MANIFESTO</a>
+          <span>·</span>
+          <a class="hover:text-primary transition-colors" href="javascript:void(0)">SECURITY ENCLAVE</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="{% static 'blog/scriptspace/js/scriptspace.js' %}"></script>
+</body>
+</html>

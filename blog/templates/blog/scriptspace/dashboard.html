@@ -1,0 +1,501 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptSpace — Writer Dashboard &amp; Archival Registry</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#094cb2',
+            'primary-container': '#3366cc',
+            'primary-fixed': '#d9e2ff',
+            'on-primary-fixed': '#001946',
+            tertiary: '#6d5e00',
+            'tertiary-fixed': '#f9e37a',
+            'on-tertiary-fixed': '#211b00',
+            surface: '#faf9fa',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f5f3f4',
+            'surface-container': '#efedee',
+            'surface-container-high': '#e9e8e9',
+            'surface-container-highest': '#e3e2e3',
+            'on-surface': '#1b1c1d',
+            'on-surface-variant': '#434653',
+            secondary: '#5a5f63',
+            'secondary-container': '#dfe3e8',
+            'on-secondary-container': '#606569',
+            outline: '#737784',
+            'outline-variant': '#c3c6d5'
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Public Sans', 'sans-serif'],
+            mono: ['Courier Prime', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased" data-username="{{ request.user.username }}">
+  <!-- Header Bar -->
+  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a class="flex items-center gap-2 group text-decoration-none" href="home.html">
+          <span class="font-headline text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">ScriptSpace</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 font-label text-sm">
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="home.html">Home</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="write.html">Write</a>
+          <a class="px-3.5 py-1.5 transition-colors bg-secondary-container text-on-surface font-medium rounded-lg" href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
+        <a class="flex items-center gap-3 pl-2" href="auth.html">
+          <span class="hidden sm:inline text-xs font-label font-medium text-secondary">@curator</span>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-16 bg-surface min-h-[calc(100vh-14rem)]">
+    <div class="flex flex-col w-full">
+      <div class="max-w-7xl mx-auto w-full px-6 lg:px-12 py-10 space-y-12">
+        <!-- Top Action & Identity Bar -->
+        <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-2">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-tertiary"></span>
+              <span class="font-label text-xs uppercase tracking-widest text-secondary font-medium">Curator Desk</span>
+            </div>
+            <h1 class="font-headline text-3xl sm:text-4xl text-on-surface font-semibold tracking-tight">Writer Dashboard</h1>
+            <p class="font-body text-sm text-secondary">Manage manuscript cycles, track reader resonance, and revise archival scripts.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <a class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-label text-sm font-medium bg-gradient-to-r from-primary to-primary-container text-white shadow-sm hover:opacity-95 transition-all focus:outline-none cursor-pointer" href="write.html">
+              <span class="material-symbols-outlined text-lg">edit_note</span>
+              <span>New Post</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Engagement Metrics Grid -->
+        <section class="space-y-4">
+          <div class="flex items-baseline justify-between">
+            <h2 class="font-headline text-xl text-on-surface font-medium">Archival Engagement</h2>
+            <span class="font-label text-xs text-secondary">Updated 14 minutes ago</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Tile 1 -->
+            <div class="p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-all hover:translate-y-[-2px]">
+              <div class="flex items-center justify-between text-secondary">
+                <span class="font-label text-xs font-semibold uppercase tracking-wider text-outline">Total Impressions</span>
+                <span class="p-2 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-xl">visibility</span>
+              </div>
+              <div class="mt-4 flex items-baseline gap-3">
+                <span class="font-headline text-3xl font-bold text-on-surface">24.8k</span>
+                <span class="inline-flex items-center text-xs font-label font-medium text-tertiary">
+                  <span class="material-symbols-outlined text-sm">trending_up</span>
+                  +14%
+                </span>
+              </div>
+              <div class="mt-3 w-full bg-surface-container-low h-1 rounded-full overflow-hidden">
+                <div class="bg-primary h-full rounded-full" style="width: 72%;"></div>
+              </div>
+            </div>
+
+            <!-- Tile 2 -->
+            <div class="p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-all hover:translate-y-[-2px]">
+              <div class="flex items-center justify-between text-secondary">
+                <span class="font-label text-xs font-semibold uppercase tracking-wider text-outline">Total Reads</span>
+                <span class="p-2 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-xl">menu_book</span>
+              </div>
+              <div class="mt-4 flex items-baseline gap-3">
+                <span class="font-headline text-3xl font-bold text-on-surface">11.4k</span>
+                <span class="inline-flex items-center text-xs font-label font-medium text-secondary">
+                  46% completion
+                </span>
+              </div>
+              <div class="mt-3 w-full bg-surface-container-low h-1 rounded-full overflow-hidden">
+                <div class="bg-primary-container h-full rounded-full" style="width: 58%;"></div>
+              </div>
+            </div>
+
+            <!-- Tile 3 -->
+            <div class="p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-all hover:translate-y-[-2px]">
+              <div class="flex items-center justify-between text-secondary">
+                <span class="font-label text-xs font-semibold uppercase tracking-wider text-outline">Feedback &amp; Comments</span>
+                <span class="p-2 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-xl">forum</span>
+              </div>
+              <div class="mt-4 flex items-baseline gap-3">
+                <span class="font-headline text-3xl font-bold text-on-surface">142</span>
+                <span class="font-label text-xs text-tertiary font-medium">98% positive</span>
+              </div>
+              <div class="mt-3 w-full bg-surface-container-low h-1 rounded-full overflow-hidden">
+                <div class="bg-tertiary-container h-full rounded-full" style="width: 84%;"></div>
+              </div>
+            </div>
+
+            <!-- Tile 4 -->
+            <div class="p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between transition-all hover:translate-y-[-2px]">
+              <div class="flex items-center justify-between text-secondary">
+                <span class="font-label text-xs font-semibold uppercase tracking-wider text-outline">Published Works</span>
+                <span class="p-2 rounded-lg bg-surface-container-low text-primary material-symbols-outlined text-xl">auto_stories</span>
+              </div>
+              <div class="mt-4 flex items-baseline gap-3">
+                <span class="font-headline text-3xl font-bold text-on-surface">3</span>
+                <span class="font-label text-xs text-secondary font-medium">of 8 entries</span>
+              </div>
+              <div class="mt-3 w-full bg-surface-container-low h-1 rounded-full overflow-hidden">
+                <div class="bg-primary h-full rounded-full" style="width: 37.5%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Visual Digest & Trajectory -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-headline text-lg font-semibold text-on-surface">Impression Trajectory</h3>
+                <p class="font-body text-xs text-secondary">Aggregated monthly exposure across archived literary drafts</p>
+              </div>
+              <span class="font-label text-xs px-2.5 py-1 rounded bg-surface-container text-on-surface-variant font-medium">Last 30 Days</span>
+            </div>
+            <div class="h-36 w-full pt-2">
+              <svg class="w-full h-full text-primary" fill="none" preserveaspectratio="none" viewbox="0 0 600 120">
+                <defs>
+                  <lineargradient id="curveGradient" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.18"></stop>
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0.0"></stop>
+                  </lineargradient>
+                </defs>
+                <path d="M 0,90 Q 75,80 150,60 T 300,50 T 450,25 T 600,10 L 600,120 L 0,120 Z" fill="url(#curveGradient)"></path>
+                <path d="M 0,90 Q 75,80 150,60 T 300,50 T 450,25 T 600,10" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" vector-effect="non-scaling-stroke"></path>
+                <circle cx="600" cy="10" fill="currentColor" r="4"></circle>
+                <circle cx="450" cy="25" fill="currentColor" r="3.5"></circle>
+                <circle cx="300" cy="50" fill="currentColor" r="3"></circle>
+              </svg>
+            </div>
+            <div class="flex items-center justify-between text-xs font-label text-outline pt-1">
+              <span>Week 01</span>
+              <span>Week 02</span>
+              <span>Week 03</span>
+              <span>Week 04 (Peak)</span>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-xl bg-surface-container-lowest shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col justify-between">
+            <div>
+              <span class="font-label text-xs font-semibold text-outline uppercase tracking-wider">Spotlight Narrative</span>
+              <h4 class="font-headline text-lg font-semibold text-on-surface mt-2">The Obsidian Frequency</h4>
+              <p class="font-body text-xs text-secondary mt-1 leading-relaxed">Generated 16.2k impressions this period with a 78% reader retention rate.</p>
+            </div>
+            <div class="mt-6 pt-4 bg-surface-container-low p-4 rounded-lg flex items-center gap-4">
+              <div class="w-12 h-12 rounded bg-surface-container-high flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-primary text-2xl">workspace_premium</span>
+              </div>
+              <div>
+                <p class="font-headline text-sm font-semibold text-on-surface">Editor's Pick Badge</p>
+                <p class="font-body text-xs text-secondary">Frontpage archival feature awarded</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Manuscripts Table -->
+        <section class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-2xl text-on-surface font-semibold tracking-tight">Manuscripts &amp; Archives</h2>
+              <p class="font-body text-xs text-secondary">Review revision histories, format identifiers, and publishing states.</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-surface-container-low font-label text-xs font-medium self-start sm:self-auto">
+              <button class="tab-btn px-4 py-2 rounded-lg bg-surface-container-lowest text-on-surface shadow-xs transition-colors cursor-pointer" data-filter="all">
+                All Posts (8)
+              </button>
+              <button class="tab-btn px-4 py-2 rounded-lg text-secondary hover:text-on-surface transition-colors cursor-pointer" data-filter="published">
+                Published (3)
+              </button>
+              <button class="tab-btn px-4 py-2 rounded-lg text-secondary hover:text-on-surface transition-colors cursor-pointer" data-filter="draft">
+                Drafts (5)
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-lowest rounded-2xl shadow-[0_2px_16px_rgba(0,0,0,0.02)] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low font-label text-xs uppercase tracking-wider text-secondary">
+                    <th class="py-4 px-6 font-semibold">Manuscript Details</th>
+                    <th class="py-4 px-6 font-semibold">Format</th>
+                    <th class="py-4 px-6 font-semibold">Impressions &amp; Views</th>
+                    <th class="py-4 px-6 font-semibold">Last Modified</th>
+                    <th class="py-4 px-6 font-semibold text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="font-body text-sm divide-y-0" id="postsTableBody">
+                  <!-- Row 1 -->
+                  <tr class="post-row group hover:bg-surface-container-low/40 transition-colors" data-id="1" data-status="published">
+                    <td class="py-5 px-6">
+                      <div class="flex flex-col">
+                        <span class="font-headline text-base font-semibold text-on-surface group-hover:text-primary transition-colors">The Obsidian Frequency</span>
+                        <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">Act I complete. Follows acoustic anomalies discovered under deep-sea oceanic faults.</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded font-label text-xs font-medium bg-primary-fixed text-on-primary-fixed">
+                        Screenplay
+                      </span>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <div class="flex flex-col font-label text-xs">
+                        <span class="font-semibold text-on-surface">16,240 <span class="text-secondary font-normal">imp.</span></span>
+                        <span class="text-secondary">8,102 reads</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap font-label text-xs text-secondary">
+                      May 28, 2025
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="reader.html" title="View Post">
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                        </a>
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="write.html" title="Edit / Update Post">
+                          <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                        <button class="delete-trigger p-2 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-title="The Obsidian Frequency" title="Delete Post">
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 2 -->
+                  <tr class="post-row group hover:bg-surface-container-low/40 transition-colors" data-id="2" data-status="published">
+                    <td class="py-5 px-6">
+                      <div class="flex flex-col">
+                        <span class="font-headline text-base font-semibold text-on-surface group-hover:text-primary transition-colors">Echoes of Eldorado</span>
+                        <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">A historical retelling of the lost jungle expedition along the Orinoco river basin.</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded font-label text-xs font-medium bg-tertiary-fixed text-on-tertiary-fixed">
+                        Short Story
+                      </span>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <div class="flex flex-col font-label text-xs">
+                        <span class="font-semibold text-on-surface">5,820 <span class="text-secondary font-normal">imp.</span></span>
+                        <span class="text-secondary">2,340 reads</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap font-label text-xs text-secondary">
+                      May 14, 2025
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="reader.html" title="View Post">
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                        </a>
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="write.html" title="Edit / Update Post">
+                          <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                        <button class="delete-trigger p-2 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-title="Echoes of Eldorado" title="Delete Post">
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 3 -->
+                  <tr class="post-row group hover:bg-surface-container-low/40 transition-colors" data-id="3" data-status="draft">
+                    <td class="py-5 px-6">
+                      <div class="flex flex-col">
+                        <span class="font-headline text-base font-semibold text-on-surface group-hover:text-primary transition-colors">Project Artemis</span>
+                        <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">Speculative sci-fi treatment regarding lunar botanical habitats and isolation syndrome.</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded font-label text-xs font-medium bg-secondary-container text-on-secondary-container">
+                        Draft
+                      </span>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <div class="flex flex-col font-label text-xs">
+                        <span class="font-semibold text-on-surface">0 <span class="text-secondary font-normal">imp.</span></span>
+                        <span class="text-secondary">Unpublished</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap font-label text-xs text-secondary">
+                      June 02, 2025
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="reader.html" title="View Preview">
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                        </a>
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="write.html" title="Edit / Update Post">
+                          <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                        <button class="delete-trigger p-2 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-title="Project Artemis" title="Delete Post">
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 4 -->
+                  <tr class="post-row group hover:bg-surface-container-low/40 transition-colors" data-id="4" data-status="published">
+                    <td class="py-5 px-6">
+                      <div class="flex flex-col">
+                        <span class="font-headline text-base font-semibold text-on-surface group-hover:text-primary transition-colors">Syntax of Silence</span>
+                        <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">An essay examining pacing and stage direction sparsity in twentieth-century theatre.</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded font-label text-xs font-medium bg-surface-container-high text-on-surface-variant">
+                        Critical Essay
+                      </span>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <div class="flex flex-col font-label text-xs">
+                        <span class="font-semibold text-on-surface">2,740 <span class="text-secondary font-normal">imp.</span></span>
+                        <span class="text-secondary">958 reads</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap font-label text-xs text-secondary">
+                      April 19, 2025
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="reader.html" title="View Post">
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                        </a>
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="write.html" title="Edit / Update Post">
+                          <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                        <button class="delete-trigger p-2 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-title="Syntax of Silence" title="Delete Post">
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <!-- Row 5 -->
+                  <tr class="post-row group hover:bg-surface-container-low/40 transition-colors" data-id="5" data-status="draft">
+                    <td class="py-5 px-6">
+                      <div class="flex flex-col">
+                        <span class="font-headline text-base font-semibold text-on-surface group-hover:text-primary transition-colors">The Clockwork Cathedral</span>
+                        <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">Pilot episode script outline revolving around monastic horologists guarding temporal relics.</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center px-2.5 py-1 rounded font-label text-xs font-medium bg-secondary-container text-on-secondary-container">
+                        Draft
+                      </span>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap">
+                      <div class="flex flex-col font-label text-xs">
+                        <span class="font-semibold text-on-surface">0 <span class="text-secondary font-normal">imp.</span></span>
+                        <span class="text-secondary">Internal Review</span>
+                      </div>
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap font-label text-xs text-secondary">
+                      March 30, 2025
+                    </td>
+                    <td class="py-5 px-6 whitespace-nowrap text-right">
+                      <div class="inline-flex items-center gap-1">
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="reader.html" title="View Preview">
+                          <span class="material-symbols-outlined text-lg">visibility</span>
+                        </a>
+                        <a class="p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors inline-block" href="write.html" title="Edit / Update Post">
+                          <span class="material-symbols-outlined text-lg">edit</span>
+                        </a>
+                        <button class="delete-trigger p-2 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" data-title="The Clockwork Cathedral" title="Delete Post">
+                          <span class="material-symbols-outlined text-lg">delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Annotations Banner -->
+        <section class="p-8 rounded-2xl bg-surface-container-low flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="space-y-1 max-w-2xl">
+            <div class="flex items-center gap-2 text-tertiary">
+              <span class="material-symbols-outlined text-lg">rate_review</span>
+              <span class="font-label text-xs font-semibold uppercase tracking-wider">Archival Feedback Dispatch</span>
+            </div>
+            <h3 class="font-headline text-lg font-semibold text-on-surface">Community annotations awaiting your response</h3>
+            <p class="font-body text-xs text-secondary">You have 14 unanswered notes on "The Obsidian Frequency". Early replies foster greater reader retention within the curator directory.</p>
+          </div>
+          <a class="px-4 py-2 rounded-lg bg-surface-container-highest text-primary font-label text-xs font-semibold hover:bg-surface-container transition-colors whitespace-nowrap cursor-pointer" href="reader.html#comments-container">
+            Review Annotations
+          </a>
+        </section>
+      </div>
+
+      <!-- Delete Confirmation Modal -->
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-200" id="deleteModal">
+        <div class="w-full max-w-md p-6 rounded-2xl bg-surface-container-lowest shadow-[0_20px_40px_rgba(0,0,0,0.08)] transform scale-95 transition-transform duration-200" id="deleteModalCard">
+          <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600 mb-4">
+            <span class="material-symbols-outlined text-2xl">delete_forever</span>
+          </div>
+          <h3 class="font-headline text-xl font-bold text-on-surface">Delete Manuscript?</h3>
+          <p class="font-body text-sm text-secondary mt-2">
+            Are you sure you want to delete <span class="font-semibold text-on-surface" id="deleteTargetTitle">this draft</span>? This entry and its archival history will be permanently cleared from ScriptSpace.
+          </p>
+          <div class="mt-6 flex items-center justify-end gap-3 font-label text-xs font-semibold">
+            <button class="px-4 py-2.5 rounded-lg bg-surface-container text-secondary hover:text-on-surface transition-colors cursor-pointer" id="cancelDeleteBtn">
+              Cancel
+            </button>
+            <button class="px-4 py-2.5 rounded-lg bg-red-600 text-white hover:opacity-90 transition-opacity cursor-pointer" id="confirmDeleteBtn">
+              Delete Permanently
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-lowest mt-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
+        <span class="font-headline text-base font-semibold tracking-tight text-on-surface">ScriptSpace</span>
+        <span class="text-xs font-label text-secondary">© 2025 ScriptSpace Archival Publishing. All rights reserved.</span>
+      </div>
+      <nav class="flex flex-wrap items-center justify-center gap-6 font-label text-xs text-secondary">
+        <a class="hover:text-on-surface transition-colors" href="home.html">Reader</a>
+        <a class="hover:text-on-surface transition-colors" href="dashboard.html">Library</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Terms</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Privacy</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Standards</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{% static 'blog/scriptspace/js/scriptspace.js' %}"></script>
+</body>
+</html>

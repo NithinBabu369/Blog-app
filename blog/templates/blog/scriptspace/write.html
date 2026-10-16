@@ -1,0 +1,378 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptSpace — Manuscript Studio (Write &amp; Folio)</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#094cb2',
+            'primary-container': '#3366cc',
+            'primary-fixed': '#d9e2ff',
+            'on-primary-fixed': '#001946',
+            tertiary: '#6d5e00',
+            'tertiary-fixed': '#f9e37a',
+            'on-tertiary-fixed': '#211b00',
+            surface: '#faf9fa',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f5f3f4',
+            'surface-container': '#efedee',
+            'surface-container-high': '#e9e8e9',
+            'surface-container-highest': '#e3e2e3',
+            'on-surface': '#1b1c1d',
+            'on-surface-variant': '#434653',
+            secondary: '#5a5f63',
+            'secondary-container': '#dfe3e8',
+            'on-secondary-container': '#606569',
+            outline: '#737784',
+            'outline-variant': '#c3c6d5'
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Public Sans', 'sans-serif'],
+            mono: ['Courier Prime', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <!-- Alexandria Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a class="flex items-center gap-2 group" href="home.html">
+          <span class="font-headline text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">ScriptSpace</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 font-label text-sm">
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="home.html">Home</a>
+          <a class="px-3.5 py-1.5 transition-colors bg-secondary-container text-on-surface font-medium rounded-lg" href="write.html">Write</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
+        <a class="flex items-center gap-3 pl-2" href="auth.html">
+          <span class="hidden sm:inline text-xs font-label font-medium text-secondary">@curator</span>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="w-full pt-16 bg-surface min-h-[calc(100vh-14rem)]">
+    <div class="flex flex-col w-full">
+      <!-- Top Sub-bar -->
+      <div class="w-full bg-surface-container-lowest/80 backdrop-blur-md sticky top-16 z-30">
+        <div class="max-w-5xl mx-auto px-6 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-label uppercase tracking-widest text-secondary font-semibold">Manuscript Studio</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>
+            <div class="inline-flex items-center gap-1.5 text-xs font-label text-secondary" id="save-status">
+              <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+              <span>Draft synced 14:02</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="hidden sm:flex items-center gap-2 text-xs font-label text-secondary">
+              <span class="material-symbols-outlined text-[16px] text-tertiary">history_edu</span>
+              <span id="word-count">248 words</span>
+              <span class="text-outline-variant">·</span>
+              <span id="read-time">~1 min read</span>
+            </div>
+            <button class="p-1.5 rounded-lg bg-surface-container text-secondary hover:text-on-surface transition-colors cursor-pointer" id="zen-toggle" title="Toggle Focus Mode" type="button">
+              <span class="material-symbols-outlined text-[18px]">fit_screen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-6 lg:px-12 w-full py-8 space-y-10">
+        <!-- Header Block -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-label font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px]">auto_stories</span>
+              Folio Entry #4092
+            </span>
+            <span class="text-xs font-label text-secondary">Standard Manuscript Format (US Letter)</span>
+          </div>
+          <!-- Title Input -->
+          <div class="relative">
+            <input class="w-full bg-transparent font-headline text-3xl md:text-5xl text-on-surface font-semibold placeholder:text-outline-variant focus:outline-none tracking-tight leading-tight" id="manuscript-title" placeholder="Title of your script or story..." type="text" value="THE ARCHIVIST'S DAUGHTER"/>
+          </div>
+        </div>
+
+        <!-- Metadata & Structure Strip -->
+        <div class="bg-surface-container-low rounded-xl p-6 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <div class="md:col-span-6 space-y-2.5">
+              <label class="block text-xs font-label font-medium uppercase tracking-wider text-secondary">Editorial Form</label>
+              <div class="flex flex-wrap gap-2" id="format-selector">
+                <button class="format-btn px-4 py-2 rounded-xl text-xs font-label font-medium bg-primary text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer" data-format="screenplay" type="button">
+                  <span class="material-symbols-outlined text-[16px]">movie</span>
+                  Screenplay
+                </button>
+                <button class="format-btn px-4 py-2 rounded-xl text-xs font-label font-medium bg-surface-container-highest text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 cursor-pointer" data-format="story" type="button">
+                  <span class="material-symbols-outlined text-[16px]">menu_book</span>
+                  Short Story
+                </button>
+                <button class="format-btn px-4 py-2 rounded-xl text-xs font-label font-medium bg-surface-container-highest text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5 cursor-pointer" data-format="treatment" type="button">
+                  <span class="material-symbols-outlined text-[16px]">article</span>
+                  Treatment
+                </button>
+              </div>
+            </div>
+
+            <div class="md:col-span-6 space-y-2.5">
+              <label class="block text-xs font-label font-medium uppercase tracking-wider text-secondary">Archival Tags &amp; Category</label>
+              <div class="flex flex-wrap gap-1.5 items-center">
+                <span class="px-2.5 py-1 rounded-lg bg-surface-container text-xs font-label text-on-surface flex items-center gap-1">
+                  Historical Fiction
+                  <button class="text-secondary hover:text-red-600 text-xs ml-0.5 cursor-pointer" type="button">×</button>
+                </span>
+                <span class="px-2.5 py-1 rounded-lg bg-surface-container text-xs font-label text-on-surface flex items-center gap-1">
+                  Noir Thriller
+                  <button class="text-secondary hover:text-red-600 text-xs ml-0.5 cursor-pointer" type="button">×</button>
+                </span>
+                <div class="relative inline-block">
+                  <input class="px-2.5 py-1 rounded-lg bg-surface-container-lowest text-xs font-label text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-highest w-24" placeholder="+ Add tag..." type="text"/>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-label font-medium uppercase tracking-wider text-secondary">Logline / Synopsis</label>
+              <span class="text-[11px] font-label text-outline">Optional • 280 characters max</span>
+            </div>
+            <textarea class="w-full bg-surface-container-lowest rounded-xl p-3 text-sm font-body text-on-surface placeholder:text-outline focus:outline-none focus:ring-1 focus:ring-primary/20 resize-none transition-all" placeholder="A brief distilled narrative hook for curators and peers..." rows="2">Set in autumn 1934 in the Prague National Archives, an uncatalogued parchment exposes a conspiracy of stolen cartographies, drawing a young cataloguer into the shadows of the Old Town.</textarea>
+          </div>
+        </div>
+
+        <!-- OCR Optical Manuscript Ingestion -->
+        <div class="bg-surface-container-lowest rounded-xl p-5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all" id="ocr-module">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[22px]">document_scanner</span>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="text-sm font-label font-semibold text-on-surface">Manuscript Optical Ingestion (OCR)</h2>
+                  <span class="text-[10px] font-label font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-container-high text-secondary">Optional</span>
+                </div>
+                <p class="text-xs font-body text-secondary mt-0.5">
+                  Photograph handwritten notebooks, typewriter drafts, or physical script folios to import directly into the live canvas.
+                </p>
+              </div>
+            </div>
+            <button class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-label font-medium bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors shrink-0 cursor-pointer" id="toggle-ocr-drawer" type="button">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span>
+              <span>Upload Source</span>
+              <span class="material-symbols-outlined text-[16px] transition-transform" id="ocr-chevron">expand_more</span>
+            </button>
+          </div>
+
+          <!-- Expandable OCR Drop Zone -->
+          <div class="hidden mt-5 pt-5 space-y-4" id="ocr-drawer">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2 bg-surface-container-low rounded-xl p-6 text-center flex flex-col items-center justify-center cursor-pointer hover:bg-surface-container transition-colors group">
+                <input accept="image/jpeg,image/png,image/webp,image/tiff,image/bmp" class="hidden" id="ocr-file" multiple type="file"/>
+                <div class="w-12 h-12 rounded-full bg-surface-container-highest flex items-center justify-center text-primary group-hover:scale-105 transition-transform mb-3">
+                  <span class="material-symbols-outlined text-[24px]">add_photo_alternate</span>
+                </div>
+                <p class="text-xs font-label font-medium text-on-surface">Click to upload or drag &amp; drop manuscript scan</p>
+                <p class="text-[11px] font-body text-secondary mt-1">JPEG, PNG, WebP, TIFF, or BMP • up to 10 images, 5 MB each</p>
+              </div>
+              <div class="bg-surface-container-low rounded-xl p-4 flex flex-col justify-between">
+                <div>
+                  <span class="text-[11px] font-label font-semibold uppercase tracking-wider text-tertiary block mb-2">Ingestion Preset</span>
+                  <div class="space-y-2">
+                    <label class="flex items-center gap-2 text-xs font-label text-on-surface cursor-pointer">
+                      <input checked class="text-primary focus:ring-0" name="ocr-mode" type="radio"/>
+                      <span>Standard Screenplay Format</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-label text-on-surface cursor-pointer">
+                      <input class="text-primary focus:ring-0" name="ocr-mode" type="radio"/>
+                      <span>Cursive &amp; Field Notes</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-label text-on-surface cursor-pointer">
+                      <input class="text-primary focus:ring-0" name="ocr-mode" type="radio"/>
+                      <span>Prose / Chapters</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="mt-4 pt-3 flex items-center justify-between text-[11px] font-label text-secondary">
+                  <span>Auto-detect characters</span>
+                  <span class="text-emerald-700 font-medium">Ready</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <p class="text-xs font-body text-secondary" id="ocr-status" aria-live="polite"></p>
+              <button class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-label font-semibold disabled:opacity-50" id="ocr-submit" type="button">Extract Text</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Canvas Toolbar -->
+        <div class="space-y-2">
+          <div class="bg-surface-container-lowest rounded-xl p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1">
+              <button class="toolbar-btn px-2.5 py-1.5 rounded-lg text-xs font-label font-medium bg-surface-container-high text-on-surface hover:bg-surface-container transition-colors cursor-pointer" data-tag="scene" title="Scene Heading (EXT./INT.)" type="button">
+                SCENE
+              </button>
+              <button class="toolbar-btn px-2.5 py-1.5 rounded-lg text-xs font-label font-medium text-secondary hover:bg-surface-container transition-colors cursor-pointer" data-tag="action" title="Action Description" type="button">
+                ACTION
+              </button>
+              <button class="toolbar-btn px-2.5 py-1.5 rounded-lg text-xs font-label font-medium text-secondary hover:bg-surface-container transition-colors cursor-pointer" data-tag="char" title="Character Speaker" type="button">
+                CHARACTER
+              </button>
+              <button class="toolbar-btn px-2.5 py-1.5 rounded-lg text-xs font-label font-medium text-secondary hover:bg-surface-container transition-colors cursor-pointer" data-tag="dialogue" title="Dialogue Block" type="button">
+                DIALOGUE
+              </button>
+              <button class="toolbar-btn px-2.5 py-1.5 rounded-lg text-xs font-label font-medium text-secondary hover:bg-surface-container transition-colors cursor-pointer" data-tag="parenthetical" title="Parenthetical Direction" type="button">
+                (PAREN)
+              </button>
+            </div>
+            <div class="w-px h-5 bg-surface-container hidden sm:block"></div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-lg bg-surface-container p-0.5">
+                <button class="px-2.5 py-1 rounded text-xs font-label font-medium bg-surface-container-lowest text-on-surface shadow-xs transition-all cursor-pointer" id="font-courier" type="button">
+                  Courier Prime
+                </button>
+                <button class="px-2.5 py-1 rounded text-xs font-label font-medium text-secondary hover:text-on-surface transition-all cursor-pointer" id="font-serif" type="button">
+                  Noto Serif
+                </button>
+              </div>
+              <button class="p-1.5 rounded-lg text-secondary hover:bg-surface-container transition-colors cursor-pointer" id="spellcheck-btn" title="Script Inspection" type="button">
+                <span class="material-symbols-outlined text-[18px]">spellcheck</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Writing Canvas -->
+          <div class="bg-surface-container-lowest rounded-xl p-8 sm:p-14 shadow-sm min-h-[560px] relative">
+            <div class="w-full min-h-[460px] outline-none text-base md:text-lg leading-relaxed text-on-surface selection:bg-primary-fixed" contenteditable="true" id="editor-canvas" spellcheck="false" style="font-family: 'Courier Prime', 'Courier New', Courier, monospace;">EXT. PRAGUE CATHEDRAL SQUARE - DUSK
+
+Rain licks the cobbles into black mirrors. Gas lamps hiss against an encroaching October fog.
+
+ELISKA (28) stands under the archway of the Clementinum, clutching a heavy leather folio wrapped in oiled canvas. Her fingers are ink-stained.
+
+                    ELISKA
+          (whispering, to herself)
+     Forty-two maps. One missing river.
+
+A figure emerges from the fog across the courtyard. DR. VANEK (60s), walking with a brass-tipped cane that clicks rhythmically against the wet stone.
+
+                    DR. VANEK
+     You shouldn't be holding that past curfew,
+     little cataloguer. The Ministry has already sealed
+     the eastern stack.
+
+Eliska steps back into the recessed doorway. Her grip on the binding tightens.
+
+                    ELISKA
+     They sealed the wrong door.
+            </div>
+            <div class="absolute bottom-4 right-6 text-xs font-label text-outline flex items-center gap-2 select-none">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              <span>Courier Monospace • 12pt Standard Layout</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Archival Feature Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+          <div class="bg-surface-container-low rounded-xl p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
+              <span class="material-symbols-outlined text-[20px]">verified</span>
+            </div>
+            <div>
+              <h4 class="text-xs font-label font-semibold text-on-surface uppercase tracking-wide">Archival Integrity</h4>
+              <p class="text-xs font-body text-secondary mt-1 leading-normal">
+                Every submission is cryptographically signed upon publication, guaranteeing timestamped attribution for the screenwriter.
+              </p>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-tertiary shrink-0">
+              <span class="material-symbols-outlined text-[20px]">local_library</span>
+            </div>
+            <div>
+              <h4 class="text-xs font-label font-semibold text-on-surface uppercase tracking-wide">Peer Feedback Guild</h4>
+              <p class="text-xs font-body text-secondary mt-1 leading-normal">
+                Publishing as a draft invites vetted fellow dramatists to annotate dialogue rhythms and character intent inline.
+              </p>
+            </div>
+          </div>
+          <div class="bg-surface-container-low rounded-xl p-5 flex items-start gap-4">
+            <div class="w-10 h-10 rounded-lg bg-surface-container-highest flex items-center justify-center text-secondary shrink-0">
+              <span class="material-symbols-outlined text-[20px]">format_quote</span>
+            </div>
+            <div>
+              <h4 class="text-xs font-label font-semibold text-on-surface uppercase tracking-wide">Dual Export Suite</h4>
+              <p class="text-xs font-body text-secondary mt-1 leading-normal">
+                Seamlessly generate Final Draft (.fdx), Fountain, or archival archival-grade typography PDF proofs at any step.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Footer Strip -->
+        <div class="bg-surface-container-lowest/95 backdrop-blur-md rounded-xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-4 z-40">
+          <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+            <button class="px-4 py-2 rounded-xl text-xs font-label font-medium bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors flex items-center gap-1.5 cursor-pointer" id="draft-btn" type="button">
+              <span class="material-symbols-outlined text-[16px]">save</span>
+              <span>Save as Draft</span>
+            </button>
+            <button class="px-4 py-2 rounded-xl text-xs font-label font-medium bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-colors flex items-center gap-1.5 cursor-pointer" id="preview-btn" type="button">
+              <span class="material-symbols-outlined text-[16px]">visibility</span>
+              <span>Preview Folio</span>
+            </button>
+          </div>
+          <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
+            <span class="text-xs font-label text-outline hidden md:inline">Ctrl + Enter to publish</span>
+            <button class="w-full sm:w-auto px-6 py-2.5 rounded-xl text-xs font-label font-semibold bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 shadow-[0_2px_8px_rgba(9,76,178,0.25)] transition-all flex items-center justify-center gap-2 cursor-pointer" id="publish-btn" type="button">
+              <span class="material-symbols-outlined text-[18px]">publish</span>
+              <span>Publish Post</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="w-full bg-surface-container-lowest mt-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
+        <span class="font-headline text-base font-semibold tracking-tight text-on-surface">ScriptSpace</span>
+        <span class="text-xs font-label text-secondary">© 2025 ScriptSpace Archival Publishing. All rights reserved.</span>
+      </div>
+      <nav class="flex flex-wrap items-center justify-center gap-6 font-label text-xs text-secondary">
+        <a class="hover:text-on-surface transition-colors" href="home.html">Reader</a>
+        <a class="hover:text-on-surface transition-colors" href="dashboard.html">Library</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Terms</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Privacy</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Standards</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{% static 'blog/scriptspace/js/scriptspace.js' %}"></script>
+</body>
+</html>

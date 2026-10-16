@@ -1,0 +1,459 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScriptSpace — Words in Motion (Home Discovery)</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#094cb2',
+            'primary-container': '#3366cc',
+            'primary-fixed': '#d9e2ff',
+            'on-primary-fixed': '#001946',
+            tertiary: '#6d5e00',
+            'tertiary-fixed': '#f9e37a',
+            'on-tertiary-fixed': '#211b00',
+            surface: '#faf9fa',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f5f3f4',
+            'surface-container': '#efedee',
+            'surface-container-high': '#e9e8e9',
+            'surface-container-highest': '#e3e2e3',
+            'on-surface': '#1b1c1d',
+            'on-surface-variant': '#434653',
+            secondary: '#5a5f63',
+            'secondary-container': '#dfe3e8',
+            'on-secondary-container': '#606569',
+            outline: '#737784',
+            'outline-variant': '#c3c6d5'
+          },
+          fontFamily: {
+            headline: ['Noto Serif', 'serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Public Sans', 'sans-serif'],
+            mono: ['Courier Prime', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+  <!-- Alexandria Top Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="h-16 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div class="flex items-center gap-10">
+        <a class="flex items-center gap-2 group text-decoration-none" href="home.html">
+          <span class="font-headline text-xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors">ScriptSpace</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 font-label text-sm">
+          <a class="px-3.5 py-1.5 transition-colors bg-secondary-container text-on-surface font-medium rounded-lg" href="home.html">Home</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="write.html">Write</a>
+          <a class="px-3.5 py-1.5 rounded-lg text-secondary hover:text-on-surface hover:bg-surface-container transition-colors" href="dashboard.html">Dashboard</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-4">
+        <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
+        <a class="flex items-center gap-3 pl-2" href="auth.html">
+          <span class="hidden sm:inline text-xs font-label font-medium text-secondary">@curator</span>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+            <span class="material-symbols-outlined text-[18px]">person</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="w-full pt-16 bg-surface min-h-[calc(100vh-14rem)]">
+    <div class="flex flex-col w-full">
+      <!-- Minimal Editorial Hero Section -->
+      <section class="w-full max-w-6xl mx-auto px-6 lg:px-12 pt-12 pb-16">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-8">
+          <div class="max-w-2xl space-y-4">
+            <h1 class="font-headline text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-on-surface leading-[1.15]">
+              Words in motion.
+            </h1>
+            <p class="font-body text-base sm:text-lg text-secondary leading-relaxed font-light">
+              Read and publish scripts, stories, and excerpts from independent writers. Curated typography, uncompromised cadence.
+            </p>
+          </div>
+          <!-- Quick Metrics Spark (Inline SVG) -->
+          <div class="hidden lg:flex items-center gap-6 p-4 rounded-xl bg-surface-container-low">
+            <div class="space-y-1">
+              <span class="font-label text-xs uppercase tracking-wider text-secondary">Active Submissions</span>
+              <div class="font-headline text-2xl font-semibold text-on-surface">1,428</div>
+            </div>
+            <div class="w-24 h-10">
+              <svg class="w-full h-full stroke-primary fill-none stroke-[1.75]" preserveaspectratio="none" viewbox="0 0 96 40">
+                <path d="M0,32 Q16,36 28,20 T56,18 T76,8 T96,4"></path>
+                <circle class="fill-primary stroke-none" cx="96" cy="4" r="2.5"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Ribbon -->
+        <div class="mt-12 pt-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <!-- Search Input -->
+          <div class="relative w-full md:max-w-md">
+            <div class="relative flex items-center bg-surface-container-lowest rounded-xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+              <span class="material-symbols-outlined text-secondary ml-4 text-[20px]">search</span>
+              <input class="w-full py-3.5 pl-3 pr-4 bg-transparent font-body text-sm text-on-surface placeholder:text-outline focus:outline-none" id="manuscript-search" placeholder="Search manuscripts, loglines, writers..." type="text"/>
+              <kbd class="hidden sm:inline-block mr-3 px-2 py-0.5 text-[10px] font-label font-medium text-secondary bg-surface-container rounded">⌘K</kbd>
+            </div>
+          </div>
+
+          <!-- Segmented Category Filters -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0 font-label text-xs tracking-wide">
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-semibold transition-all shadow-sm" data-category="all">
+              All
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="scripts">
+              Scripts
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="stories">
+              Short Stories
+            </button>
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="drafts">
+              Drafts
+            </button>
+            <span class="h-4 w-px bg-surface-container-highest mx-1 hidden sm:inline-block"></span>
+            <button class="filter-btn px-3 py-2 rounded-lg text-secondary hover:text-on-surface flex items-center gap-1 transition-colors">
+              <span class="material-symbols-outlined text-[16px]">tune</span>
+              Sort: Newest
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Feed Grid -->
+      <section class="w-full max-w-6xl mx-auto px-6 lg:px-12 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="posts-grid">
+          <!-- Item 1: Feature Screenplay -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-surface-container text-primary font-medium tracking-wide">
+                  Screenplay
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">timer</span>
+                  114 Pages
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  The Obsidian Frequency
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-3 mb-6">
+                In an isolated seismic observatory beneath Svalbard, an acoustician intercepts an uncalibrated low-frequency signal pulse that mirrors her late sister's Morse cadence.
+              </p>
+            </div>
+            <div>
+              <div class="w-full h-32 rounded-lg overflow-hidden bg-surface-container mb-6 relative">
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Solitary Arctic research station" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmwfftD-D67wv22Q8XXZTm6kH5-ThQ5gXGU2cOAkcddo0_yaqryn20JnxyH2Hbq_YLGSToqoxzASvid0-gjNU3rQMwcWnWQ89IyYi1eOU1HYEfGg78s633lJ2vlY6kc48hRfGQw8WyvQrJMKjCDQQL94GIWexUyRrMygv72WZwovTVUEE5gmGQNtOvBSR8v9JrGeJshacK2kCbhJEhtey4tPjVqhX-9I3jGpDN7iLTXhsSkxPt--EAVg"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-label font-bold text-on-surface">
+                    EL
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">Elena Lindqvist</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    3.2k
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    412
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 2: Short Story -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-medium tracking-wide">
+                  Short Story
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">auto_stories</span>
+                  14 Min Read
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  Echoes of Eldorado
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-4 mb-6">
+                The antique bookstore off Calle Sol doesn't sell rare folios—it lends forgotten addresses. Mateo holds the ledger for an apartment building dismantled in 1968.
+              </p>
+            </div>
+            <div>
+              <div class="p-4 rounded-lg bg-surface-container-low mb-6">
+                <p class="font-headline italic text-xs text-on-surface-variant leading-relaxed">
+                  "We preserve not the parchment, but the interval between the door closing and the dust settling."
+                </p>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center text-xs font-label font-bold">
+                    MR
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">M. R. Cifuentes</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    1.8k
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    298
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 3: Screenplay / Pilot Draft -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-surface-container text-primary font-medium tracking-wide">
+                  Pilot Script
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">timer</span>
+                  56 Pages
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  The Midnight Operator
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-3 mb-6">
+                1974. A switchboard worker in an all-night downtown Manhattan exchange accidentally links a presidential advisor with an anonymous caller holding audio tape reel #7.
+              </p>
+            </div>
+            <div>
+              <div class="w-full h-32 rounded-lg overflow-hidden bg-surface-container mb-6 relative">
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="1970s telephone exchange patch cables" src="https://lh3.googleusercontent.com/aida-public/AB6AXuALAJxNkkGMEOuMxoHeoUmmbQD8WNtugHUb5hworSxF99qV3g1soARynjFyzZsvFBjH2T68Yznuc8bZ77txdT-lv_9zVU6IC3TlrGHuYNKhTHDZIpQzcWDm48bmlMqAZO7nigJ_xXULjmRvitdUZAQe0Q3Gl-5wKsx5jj-SlHy5B3U6fOfzAJR76Oq6qin762zGLoDN3aBaMCiqRaX7zK-WSu1dRjDfbF7X8T2cWoHB7UUvpcK2Oeo7vQ"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-xs font-label font-bold">
+                    JW
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">Julian Vance</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    4.9k
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    621
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 4: Excerpt / In-Progress Draft -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-surface-container-high text-on-surface-variant font-medium tracking-wide">
+                  Draft Excerpt
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">edit_note</span>
+                  8 Min Read
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  Saltwater Topology
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-4 mb-6">
+                A retired cartographer maps island atolls that only emerge during spring neap tides. When an uncharted sandbar bears the ruins of a stone kiln, questions of tenure resurface.
+              </p>
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-6 text-xs font-label text-secondary">
+                <span class="material-symbols-outlined text-[16px] text-tertiary">bookmark</span>
+                <span>Archived in Mediterranean Studies</span>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-label font-bold text-on-surface">
+                    SG
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">Sofia G. Morra</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    940
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    143
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 5: Feature Film Script -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-surface-container text-primary font-medium tracking-wide">
+                  Screenplay
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">timer</span>
+                  108 Pages
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  A Theory of Glass
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-3 mb-6">
+                Murano, 1922. Two rival mirror masters compete for the commission of the Grand Casino ballroom, concealing chemical formulations that alter optical depth perception.
+              </p>
+            </div>
+            <div>
+              <div class="w-full h-32 rounded-lg overflow-hidden bg-surface-container mb-6 relative">
+                <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="Artisanal handblown Venetian glass" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBW9xiM1GjMlqbzZ-EOYZBGR34tfH0nTnEwN0jMfkd07QwmWrn-eJxMOOfqqsFWqhvcP-_LpbirEIkNrIMQMwnKD2O_mysRwIZwocERtyHfsGD1BImWjozAhhTFFFh7Mvb5GQTkOvOMFDU3RNM9Z49TLxHayWoD6p6JHGtI93OdXcS5Tlc78ht1XGRPeYmiGxTRUZOsWl6aihdVWCnsFx18yThWatIxng6e_we93DLlyAqCJcMvo2f06w"/>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-label font-bold">
+                    DB
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">Dario Bellini</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    2.4k
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    387
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Item 6: Literary Short Story -->
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-medium tracking-wide">
+                  Short Story
+                </span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">auto_stories</span>
+                  22 Min Read
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="reader.html">
+                <h2 class="font-headline text-2xl font-bold tracking-tight text-on-surface mb-3 line-clamp-2 leading-snug">
+                  Winter at the Sanatorium
+                </h2>
+              </a>
+              <p class="font-body text-sm text-secondary font-light leading-relaxed line-clamp-4 mb-6">
+                In the Bavarian Prealps, patients are prescribed strict silence from sundown to dawn. The rest-hall becomes an arena of glance, breath, and discreetly dropped envelopes.
+              </p>
+            </div>
+            <div>
+              <div class="p-4 rounded-lg bg-surface-container-low mb-6">
+                <p class="font-headline italic text-xs text-on-surface-variant leading-relaxed">
+                  "Quiet is not the absence of sound, but the amplification of intent."
+                </p>
+              </div>
+              <div class="flex items-center justify-between pt-4 bg-surface-container-lowest">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-7 h-7 rounded-full bg-surface-container-highest flex items-center justify-center text-xs font-label font-bold text-on-surface">
+                    AK
+                  </div>
+                  <span class="font-label text-xs text-on-surface font-medium truncate">Anja Kestler</span>
+                </div>
+                <div class="flex items-center gap-3 font-label text-xs text-secondary">
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">visibility</span>
+                    5.1k
+                  </span>
+                  <span class="inline-flex items-center gap-1 hover:text-on-surface transition-colors cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">favorite</span>
+                    840
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Load More Works -->
+        <div class="mt-16 flex flex-col items-center justify-center gap-4">
+          <button class="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-xl font-label text-sm font-medium bg-surface-container hover:bg-surface-container-highest text-on-surface transition-all active:scale-[0.99] shadow-sm cursor-pointer" id="load-more-btn">
+            <span class="material-symbols-outlined text-[18px]">history_edu</span>
+            <span>Load More Works</span>
+          </button>
+          <span class="font-label text-xs text-secondary">
+            Displaying 6 of 148 indexed entries
+          </span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Editorial Footer -->
+  <footer class="w-full bg-surface-container-lowest mt-20">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">
+        <span class="font-headline text-base font-semibold tracking-tight text-on-surface">ScriptSpace</span>
+        <span class="text-xs font-label text-secondary">© 2025 ScriptSpace Archival Publishing. All rights reserved.</span>
+      </div>
+      <nav class="flex flex-wrap items-center justify-center gap-6 font-label text-xs text-secondary">
+        <a class="hover:text-on-surface transition-colors" href="home.html">Reader</a>
+        <a class="hover:text-on-surface transition-colors" href="dashboard.html">Library</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Terms</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Privacy</a>
+        <a class="hover:text-on-surface transition-colors" href="javascript:void(0)">Standards</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="{% static 'blog/scriptspace/js/scriptspace.js' %}"></script>
+</body>
+</html>

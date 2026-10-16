@@ -62,8 +62,23 @@ def frontend_home(request):
 
     return render(
         request,
-        'index.html'
+        'blog/scriptspace/home.html'
     )
+
+
+@ensure_csrf_cookie
+def scriptspace_write(request):
+    return render(request, 'blog/scriptspace/write.html')
+
+
+@ensure_csrf_cookie
+def scriptspace_reader(request):
+    return render(request, 'blog/scriptspace/reader.html')
+
+
+@ensure_csrf_cookie
+def scriptspace_auth(request):
+    return render(request, 'blog/scriptspace/auth.html')
 @ensure_csrf_cookie
 def frontend_post(request):
 
@@ -94,7 +109,10 @@ def register_api(request):
             status=405
         )
 
-    username = request.POST.get('username', '').strip()
+    username = request.POST.get(
+        'username', request.POST.get('name', '')
+    ).strip()
+    email = request.POST.get('email', '').strip()
     password = request.POST.get('password', '')
 
     if not username or not password:
@@ -119,6 +137,7 @@ def register_api(request):
 
     user = User.objects.create_user(
         username=username,
+        email=email,
         password=password
     )
     login(request, user)
@@ -130,9 +149,11 @@ def login_api(request):
 
     if request.method == 'POST':
 
-        username = request.POST.get(
-            'username'
-        )
+        username = request.POST.get('username', '').strip()
+        if '@' in username:
+            username = User.objects.filter(
+                email__iexact=username
+            ).values_list('username', flat=True).first() or username
 
         password = request.POST.get(
             'password'
@@ -310,7 +331,7 @@ def post_detail(request, post_id):
     )
 
 
-@login_required
+@login_required(login_url='/auth.html')
 def dashboard(request):
 
     posts = Post.objects.filter(
@@ -319,7 +340,7 @@ def dashboard(request):
 
     return render(
         request,
-        'blog/dashboard.html',
+        'blog/scriptspace/dashboard.html',
         {
             'posts': posts,
             'total_posts': posts.count(),
