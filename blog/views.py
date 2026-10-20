@@ -9,35 +9,36 @@ from django.contrib.auth.decorators import (
 )
 from django.contrib import messages
 
-from .models import Post, Category
+from .models import Post, Category, Comment, UserProfile
 from .forms import (
     PostForm,
-    CommentForm
+    CommentForm,
+    ProfileAccountForm,
+    UserProfileForm,
 )
-from .permissions import IsAuthorOrReadOnly
-
-
-from django.contrib.auth.password_validation import validate_password
-from django.core.exceptions import ValidationError
-
-from rest_framework import viewsets
-
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout
-from django.http import JsonResponse
 from rest_framework.permissions import (
     IsAuthenticatedOrReadOnly
 )
+from .permissions import IsAuthorOrReadOnly
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from rest_framework import viewsets
+from django.contrib.auth.models import User
+from django.contrib.auth import authenticate, login, logout
+from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie
-
-
-
+from django.views.decorators.http import require_POST
 import requests
-
 from rest_framework.decorators import api_view, parser_classes
 from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework.response import Response
 from rest_framework import status
+from datetime import timedelta
+from math import ceil
+import re
+from django.db.models import Count, F, Prefetch, Q, Sum
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 
 #views for frontend pages
 
@@ -57,13 +58,40 @@ def frontend_edit_post(request):
         'edit_post.html'
     )
 
+
 @ensure_csrf_cookie
 def frontend_home(request):
+    today = timezone.localdate()
+    first_day = today - timedelta(days=6)
 
-    return render(
-        request,
-        'blog/scriptspace/home.html'
+    daily_counts = (
+        Post.objects
+        .filter(is_draft=False)
+        .filter(created_at__date__gte=first_day, created_at__date__lte=today)
+        .annotate(day=TruncDate('created_at'))
+        .values('day')
+        .annotate(total=Count('id'))
     )
+    counts_by_day = {row['day']: row['total'] for row in daily_counts}
+    counts = [
+        counts_by_day.get(first_day + timedelta(days=offset), 0)
+        for offset in range(7)
+    ]
+
+    peak = max(counts, default=0) or 1
+    points = " ".join(
+        f"{offset * 16},{36 - count / peak * 32:.1f}"
+        for offset, count in enumerate(counts)
+    )
+
+    return render(request, 'blog/scriptspace/home.html', {
+        'active_submissions': Post.objects.filter(is_draft=False).count(),
+        'submission_sparkline': points,
+        'sparkline_end_y': f"{36 - counts[-1] / peak * 32:.1f}",
+        'posts': Post.objects.filter(is_draft=False).select_related(
+            'author', 'category'
+        ).annotate(comment_count=Count('comments')).order_by('-created_at'),
+    })
 
 
 @ensure_csrf_cookie
@@ -73,7 +101,52 @@ def scriptspace_write(request):
 
 @ensure_csrf_cookie
 def scriptspace_reader(request):
-    return render(request, 'blog/scriptspace/reader.html')
+    post_id = request.GET.get('id')
+    post = None
+    if post_id and post_id.isdigit():
+        post = get_object_or_404(
+            Post.objects.filter(is_draft=False).select_related(
+                'author', 'category'
+            ),
+            pk=int(post_id)
+        )
+        viewed_posts = request.session.get('viewed_posts', [])
+        if post_id not in viewed_posts:
+            Post.objects.filter(pk=post.pk).update(
+                view_count=F('view_count') + 1
+            )
+            viewed_posts.append(post_id)
+            request.session['viewed_posts'] = viewed_posts[-500:]
+            post.refresh_from_db(fields=['view_count'])
+
+    comments = (
+        Comment.objects.filter(post=post, parent__isnull=True)
+        .select_related('author')
+        .prefetch_related(Prefetch(
+            'replies',
+            queryset=Comment.objects.select_related('author').order_by('created_at')
+        ))
+        .order_by('-created_at')
+        if post else Comment.objects.none()
+    )
+    comment_count = Comment.objects.filter(post=post).count() if post else 0
+    author_profile = (
+        UserProfile.objects.filter(user=post.author).first()
+        if post else None
+    )
+    whatsapp_number = (
+        re.sub(r'\D', '', author_profile.phone)
+        if author_profile and author_profile.phone else ''
+    )
+    word_count = len(post.content.split()) if post else 0
+    return render(request, 'blog/scriptspace/reader.html', {
+        'post': post,
+        'comments': comments,
+        'comment_count': comment_count,
+        'author_profile': author_profile,
+        'whatsapp_number': whatsapp_number,
+        'read_time_minutes': max(1, ceil(word_count / 200)) if post else 0,
+    })
 
 
 @ensure_csrf_cookie
@@ -196,6 +269,12 @@ def logout_api(request):
 
     logout(request)
     return JsonResponse({'message': 'Logout successful'})
+
+
+@require_POST
+def frontend_logout(request):
+    logout(request)
+    return redirect('home')
 
 
 # first views
@@ -333,19 +412,104 @@ def post_detail(request, post_id):
 
 @login_required(login_url='/auth.html')
 def dashboard(request):
+    posts = Post.objects.filter(author=request.user)
+    published_posts = posts.filter(is_draft=False)
+    drafts = posts.filter(is_draft=True)
+    comments = Comment.objects.filter(post__author=request.user)
+    total_reads = published_posts.aggregate(total=Sum('view_count'))['total'] or 0
+    total_comments = comments.count()
 
-    posts = Post.objects.filter(
-        author=request.user
-    ).order_by('-created_at')
+    today = timezone.localdate()
+    first_day = today - timedelta(days=29)
+    daily_counts = (
+        published_posts
+        .filter(created_at__date__gte=first_day, created_at__date__lte=today)
+        .annotate(day=TruncDate('created_at'))
+        .values('day')
+        .annotate(total=Count('id'))
+    )
+    counts_by_day = {row['day']: row['total'] for row in daily_counts}
+    activity_counts = [
+        counts_by_day.get(first_day + timedelta(days=offset), 0)
+        for offset in range(30)
+    ]
+    peak = max(activity_counts, default=0) or 1
+    activity_points = ' '.join(
+        f'{offset * (600 / 29):.1f},{110 - count / peak * 100:.1f}'
+        for offset, count in enumerate(activity_counts)
+    )
+    spotlight = published_posts.order_by('-view_count', '-created_at').first()
 
     return render(
         request,
         'blog/scriptspace/dashboard.html',
         {
-            'posts': posts,
-            'total_posts': posts.count(),
+            'published_count': published_posts.count(),
+            'draft_count': drafts.count(),
+            'total_reads': total_reads,
+            'total_comments': total_comments,
+            'activity_points': activity_points,
+            'activity_peak': max(activity_counts, default=0),
+            'spotlight': spotlight,
         }
     )
+
+
+@login_required(login_url='/auth.html')
+def profile(request):
+    profile_record, _ = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        account_form = ProfileAccountForm(request.POST, instance=request.user)
+        profile_form = UserProfileForm(
+            request.POST,
+            request.FILES,
+            instance=profile_record
+        )
+        if account_form.is_valid() and profile_form.is_valid():
+            account_form.save()
+            profile_form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('profile')
+    else:
+        account_form = ProfileAccountForm(instance=request.user)
+        profile_form = UserProfileForm(instance=profile_record)
+
+    return render(request, 'blog/scriptspace/profile.html', {
+        'account_form': account_form,
+        'profile_form': profile_form,
+        'profile_record': profile_record,
+    })
+
+
+@login_required(login_url='/auth.html')
+def reviews(request):
+    query = request.GET.get('q', '').strip()
+    annotations = Comment.objects.filter(
+        post__author=request.user
+    ).select_related('post', 'author').order_by('-created_at')
+    if query:
+        annotations = annotations.filter(
+            Q(post__title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(author__username__icontains=query)
+        )
+
+    groups = {}
+    for annotation in annotations:
+        post = annotation.post
+        if post.pk not in groups:
+            groups[post.pk] = {
+                'post': post,
+                'latest_annotation': annotation.created_at,
+                'annotations': [],
+            }
+        groups[post.pk]['annotations'].append(annotation)
+
+    return render(request, 'blog/scriptspace/reviews.html', {
+        'annotation_groups': list(groups.values()),
+        'query': query,
+        'annotation_count': annotations.count(),
+    })
 
 
 @login_required
@@ -409,12 +573,6 @@ from .serializers import (
     CommentSerializer
 )
 
-from .models import (
-    Post,
-    Category,
-    Comment
-)
-
 #fastapi endpoint
 
 @api_view(["POST"])
@@ -471,7 +629,7 @@ def ocr_proxy(request):
 
 class PostViewSet(viewsets.ModelViewSet):
 
-    queryset = Post.objects.all()
+    queryset = Post.objects.filter(is_draft=False)
 
     serializer_class = PostSerializer
 
@@ -482,8 +640,22 @@ class PostViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
 
         serializer.save(
-            author=self.request.user
+            author=self.request.user,
+            is_draft=False
         )
+
+
+class DraftViewSet(viewsets.ModelViewSet):
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthorOrReadOnly]
+
+    def get_queryset(self):
+        if not self.request.user.is_authenticated:
+            return Post.objects.none()
+        return Post.objects.filter(author=self.request.user, is_draft=True)
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user, is_draft=True)
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -503,7 +675,9 @@ from rest_framework.permissions import (
 
 class CommentViewSet(viewsets.ModelViewSet):
 
-    queryset = Comment.objects.all()
+    queryset = Comment.objects.filter(
+        post__is_draft=False
+    ).order_by('-created_at')
 
     serializer_class = CommentSerializer
 

@@ -12,6 +12,7 @@ fastapi==0.143.0
 h11==0.16.0
 idna==3.20
 opentelemetry-api==1.45.1
+Pillow>=10.0
 pydantic==2.14.0
 pydantic_core==2.50.0
 python-dotenv==1.2.4

@@ -62,12 +62,7 @@
       </div>
       <div class="flex items-center gap-4">
         <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
-        <a class="flex items-center gap-3 pl-2" href="auth.html">
-          <span class="hidden sm:inline text-xs font-label font-medium text-secondary">@curator</span>
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
-            <span class="material-symbols-outlined text-[18px]">person</span>
-          </div>
-        </a>
+        {% include 'blog/scriptspace/partials/user_identity.html' %}
       </div>
     </div>
   </header>
@@ -90,12 +85,12 @@
           <div class="hidden lg:flex items-center gap-6 p-4 rounded-xl bg-surface-container-low">
             <div class="space-y-1">
               <span class="font-label text-xs uppercase tracking-wider text-secondary">Active Submissions</span>
-              <div class="font-headline text-2xl font-semibold text-on-surface">1,428</div>
+              <div class="font-headline text-2xl font-semibold text-on-surface">{{ active_submissions }}</div>
             </div>
             <div class="w-24 h-10">
-              <svg class="w-full h-full stroke-primary fill-none stroke-[1.75]" preserveaspectratio="none" viewbox="0 0 96 40">
-                <path d="M0,32 Q16,36 28,20 T56,18 T76,8 T96,4"></path>
-                <circle class="fill-primary stroke-none" cx="96" cy="4" r="2.5"></circle>
+              <svg class="w-full h-full stroke-primary fill-none stroke-[1.75]" preserveAspectRatio="none" viewBox="0 0 96 40">
+                <polyline points="{{ submission_sparkline }}" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                <circle class="fill-primary stroke-none" cx="96" cy="{{ sparkline_end_y }}" r="2.5"></circle>
               </svg>
             </div>
           </div>
@@ -117,20 +112,26 @@
             <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-highest text-on-surface font-semibold transition-all shadow-sm" data-category="all">
               All
             </button>
-            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="scripts">
-              Scripts
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="screenplay">
+              Screenplay
             </button>
-            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="stories">
-              Short Stories
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="story">
+              Short Story
             </button>
-            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="drafts">
-              Drafts
+            <button class="filter-btn px-4 py-2 rounded-lg bg-surface-container-low text-secondary hover:text-on-surface hover:bg-surface-container transition-all" data-category="treatment">
+              Treatment
             </button>
             <span class="h-4 w-px bg-surface-container-highest mx-1 hidden sm:inline-block"></span>
-            <button class="filter-btn px-3 py-2 rounded-lg text-secondary hover:text-on-surface flex items-center gap-1 transition-colors">
-              <span class="material-symbols-outlined text-[16px]">tune</span>
-              Sort: Newest
-            </button>
+            <label class="flex shrink-0 items-center gap-2 text-secondary" for="posts-sort">
+              <span class="material-symbols-outlined text-[16px]">sort</span>
+              <span>Sort</span>
+              <select class="rounded-lg border-0 bg-surface-container-low px-3 py-2 text-xs text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20" id="posts-sort">
+                <option value="newest">Newest</option>
+                <option value="oldest">Oldest</option>
+                <option value="popular">Most read</option>
+                <option value="discussed">Most discussed</option>
+              </select>
+            </label>
           </div>
         </div>
       </section>
@@ -138,6 +139,7 @@
       <!-- Editorial Feed Grid -->
       <section class="w-full max-w-6xl mx-auto px-6 lg:px-12 pb-20">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="posts-grid">
+          {% comment %}
           <!-- Item 1: Feature Screenplay -->
           <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300">
             <div>
@@ -423,16 +425,32 @@
           </article>
         </div>
 
-        <!-- Load More Works -->
-        <div class="mt-16 flex flex-col items-center justify-center gap-4">
-          <button class="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-xl font-label text-sm font-medium bg-surface-container hover:bg-surface-container-highest text-on-surface transition-all active:scale-[0.99] shadow-sm cursor-pointer" id="load-more-btn">
-            <span class="material-symbols-outlined text-[18px]">history_edu</span>
-            <span>Load More Works</span>
-          </button>
-          <span class="font-label text-xs text-secondary">
-            Displaying 6 of 148 indexed entries
-          </span>
+          {% endcomment %}
+          {% for post in posts %}
+          <article class="group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300" data-format="{{ post.format }}" data-created-at="{{ post.created_at|date:'U' }}" data-views="{{ post.view_count }}" data-comments="{{ post.comment_count }}">
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-5 font-label text-xs">
+                <span class="px-2.5 py-1 rounded bg-surface-container text-primary font-medium tracking-wide">{{ post.get_format_display }}</span>
+                <span class="text-secondary flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px]">visibility</span>
+                  {{ post.view_count }} reads
+                </span>
+              </div>
+              <a class="block group-hover:text-primary transition-colors text-decoration-none" href="/reader.html?id={{ post.pk }}">
+                <h2 class="font-headline text-2xl font-bold text-on-surface mb-3 line-clamp-2 leading-snug">{{ post.title }}</h2>
+              </a>
+              <p class="font-body text-sm text-secondary leading-relaxed line-clamp-4 mb-6">{{ post.content|truncatechars:260 }}</p>
+            </div>
+            <div class="flex items-center justify-between pt-4 border-t border-surface-container">
+              <span class="font-label text-xs text-on-surface">{{ post.author.get_full_name|default:post.author.username }}</span>
+              <span class="font-label text-xs text-secondary">{{ post.created_at|date:"M j, Y" }}</span>
+            </div>
+          </article>
+          {% empty %}
+          <p class="col-span-full py-12 text-center text-sm text-secondary">No published manuscripts yet.</p>
+          {% endfor %}
         </div>
+        <p class="mt-8 text-center font-label text-xs text-secondary">Showing {{ posts|length }} published manuscript{{ posts|length|pluralize }}</p>
       </section>
     </div>
   </main>

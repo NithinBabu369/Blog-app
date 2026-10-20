@@ -2,11 +2,11 @@ import json
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import Client, TestCase
 from django.contrib.auth.models import User
 from django.urls import reverse
 
-from .models import Category, Comment, Post
+from .models import Category, Comment, Post, UserProfile
 
 
 class CreateCategoryTests(TestCase):
@@ -140,6 +140,7 @@ class BlogWorkflowTests(TestCase):
 		self.assertEqual(self.client.get('/api/posts/').status_code, 200)
 		self.assertEqual(self.client.get('/api/categories/').status_code, 200)
 		self.assertEqual(self.client.get('/api/comments/').status_code, 200)
+		self.assertContains(self.client.get('/reader.html'), 'No manuscript selected')
 		self.assertEqual(
 			self.client.get(f'/api/posts/{self.post.pk}/').status_code,
 			200
@@ -305,3 +306,237 @@ class BlogWorkflowTests(TestCase):
 			).status_code,
 			403
 		)
+
+	def test_header_logout_form_ends_session_and_redirects_home(self):
+		self.client.force_login(self.user)
+		home = self.client.get('/')
+		self.assertContains(home, 'aria-label="Log out"')
+		response = self.client.post('/logout/')
+		self.assertRedirects(response, '/')
+		self.assertNotIn('_auth_user_id', self.client.session)
+
+
+class ScriptSpaceFeatureTests(TestCase):
+
+	def setUp(self):
+		self.user = User.objects.create_user(
+			username='feature-writer',
+			password='Strong-Feature-Pass_872!'
+		)
+		self.category = Category.objects.create(name='Screenplay')
+		self.post = Post.objects.create(
+			title='Published manuscript',
+			content='Published text',
+			author=self.user,
+			category=self.category,
+			format=Post.Format.SCREENPLAY
+		)
+
+	def test_drafts_are_private_and_excluded_from_public_posts(self):
+		self.client.force_login(self.user)
+		response = self.client.post(
+			'/api/drafts/',
+			data=json.dumps({
+				'title': 'Private manuscript',
+				'content': 'Private text',
+				'category_id': self.category.pk,
+				'format': Post.Format.STORY,
+			}),
+			content_type='application/json'
+		)
+		self.assertEqual(response.status_code, 201, response.data)
+		draft_id = response.data['id']
+		self.assertTrue(Post.objects.get(pk=draft_id).is_draft)
+		self.assertEqual(self.client.get(f'/reader.html?id={draft_id}').status_code, 404)
+		self.assertNotIn(draft_id, [post['id'] for post in self.client.get('/api/posts/').json()])
+		self.assertEqual(len(self.client.get('/api/drafts/').json()), 1)
+
+		other_user = User.objects.create_user(username='other-writer', password='Strong-Other-Pass_872!')
+		other_client = Client()
+		other_client.force_login(other_user)
+		self.assertEqual(other_client.get('/api/drafts/').json(), [])
+		self.assertEqual(other_client.get(f'/api/drafts/{draft_id}/').status_code, 404)
+
+	def test_profile_updates_account_and_professional_contact_fields(self):
+		self.client.force_login(self.user)
+		response = self.client.post('/profile/', {
+			'first_name': 'Avery',
+			'last_name': 'Writer',
+			'email': 'avery@example.com',
+			'professional_title': 'Screenwriter',
+			'bio': 'Writes character-driven stories.',
+			'phone': '+1 555 0100',
+			'contact_email': 'contact@example.com',
+			'website': 'https://example.com',
+		})
+		self.assertRedirects(response, '/profile/')
+		self.user.refresh_from_db()
+		self.assertEqual(self.user.first_name, 'Avery')
+		self.assertEqual(self.user.profile.professional_title, 'Screenwriter')
+		self.assertEqual(self.user.profile.phone, '+1 555 0100')
+
+	def test_recent_annotations_are_searchable_and_scoped_to_owned_posts(self):
+		Comment.objects.create(post=self.post, author=self.user, content='Needle in the scene')
+		other_user = User.objects.create_user(username='different-writer', password='Strong-Other-Pass_872!')
+		other_post = Post.objects.create(
+			title='Other manuscript',
+			content='Other text',
+			author=other_user,
+			category=self.category,
+		)
+		Comment.objects.create(post=other_post, author=self.user, content='Needle outside this archive')
+		self.client.force_login(self.user)
+		response = self.client.get('/reviews/?q=Needle')
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'Published manuscript')
+		self.assertNotContains(response, 'Other manuscript')
+		self.assertEqual(response.context['annotation_count'], 1)
+
+	def test_dashboard_metrics_and_reader_views_use_database_values(self):
+		self.client.force_login(self.user)
+		Post.objects.create(
+			title='Private draft',
+			content='Draft text',
+			author=self.user,
+			category=self.category,
+			is_draft=True,
+		)
+		self.client.get(f'/reader.html?id={self.post.pk}')
+		self.client.get(f'/reader.html?id={self.post.pk}')
+		self.post.refresh_from_db()
+		self.assertEqual(self.post.view_count, 1)
+		response = self.client.get('/dashboard.html')
+		self.assertEqual(response.context['published_count'], 1)
+		self.assertEqual(response.context['draft_count'], 1)
+		self.assertContains(response, 'Private Drafts')
+
+	def test_selected_format_is_stored_and_used_by_home_cards(self):
+		story_category = Category.objects.create(name='Short Story')
+		study_category = Category.objects.create(name='Study')
+		self.client.force_login(self.user)
+		response = self.client.post(
+			'/api/posts/',
+			data=json.dumps({
+				'title': 'A short story',
+				'content': 'Story content',
+				'category_id': study_category.pk,
+				'format': Post.Format.STORY,
+			}),
+			content_type='application/json'
+		)
+		self.assertEqual(response.status_code, 201, response.data)
+		self.assertEqual(response.data['format'], Post.Format.STORY)
+		self.assertEqual(response.data['category']['name'], 'Short Story')
+		self.assertEqual(
+			Post.objects.get(pk=response.data['id']).category_id,
+			story_category.pk
+		)
+		home = self.client.get('/')
+		self.assertContains(home, 'data-format="story"')
+		self.assertContains(home, 'A short story')
+		self.assertContains(home, 'data-category="screenplay"')
+		self.assertContains(home, 'data-category="story"')
+		self.assertContains(home, 'data-category="treatment"')
+		self.assertContains(home, 'id="posts-sort"')
+		self.assertContains(home, 'Most discussed')
+
+	def test_reader_renders_only_the_selected_post_and_real_comments(self):
+		Comment.objects.create(
+			post=self.post,
+			author=self.user,
+			content='A real note attached to this manuscript.',
+		)
+		response = self.client.get(f'/reader.html?id={self.post.pk}')
+		self.assertEqual(response.status_code, 200)
+		self.assertContains(response, 'Published manuscript')
+		self.assertContains(response, 'Published text')
+		self.assertContains(response, 'A real note attached to this manuscript.')
+		self.assertContains(response, 'id="comment-count">1</span> comment')
+		self.assertNotContains(response, 'The Obsidian Frequency')
+		self.assertNotContains(response, 'Maya Lin')
+		self.assertNotContains(response, 'FADE IN:')
+
+	def test_reader_contact_action_uses_authors_whatsapp_number(self):
+		UserProfile.objects.create(user=self.user, phone='+1 (555) 123-4567')
+		response = self.client.get(f'/reader.html?id={self.post.pk}')
+		self.assertContains(response, 'href="https://wa.me/15551234567"')
+		self.assertContains(response, 'WhatsApp Author')
+
+	def test_comment_api_and_thread_show_author_photo_and_timestamp(self):
+		UserProfile.objects.create(user=self.user, photo='profile_photos/writer.png')
+		comment = Comment.objects.create(
+			post=self.post,
+			author=self.user,
+			content='A comment with author identity.',
+		)
+		api_comment = self.client.get('/api/comments/').json()[0]
+		self.assertEqual(api_comment['author_photo_url'], '/media/profile_photos/writer.png')
+
+		reader = self.client.get(f'/reader.html?id={self.post.pk}')
+		self.assertContains(reader, 'src="/media/profile_photos/writer.png"')
+		self.assertContains(reader, 'datetime="{}"'.format(comment.created_at.isoformat()))
+
+	def test_authenticated_reader_can_reply_to_a_comment(self):
+		self.client.force_login(self.user)
+		parent = Comment.objects.create(
+			post=self.post,
+			author=self.user,
+			content='Original comment',
+		)
+		response = self.client.post(
+			'/api/comments/',
+			data=json.dumps({
+				'post': self.post.pk,
+				'parent': parent.pk,
+				'content': 'A threaded reply',
+			}),
+			content_type='application/json'
+		)
+		self.assertEqual(response.status_code, 201, response.data)
+		reply = Comment.objects.get(pk=response.data['id'])
+		self.assertEqual(reply.parent_id, parent.pk)
+		self.assertEqual(response.data['parent'], parent.pk)
+
+		reader = self.client.get(f'/reader.html?id={self.post.pk}')
+		self.assertContains(reader, 'Original comment')
+		self.assertContains(reader, 'A threaded reply')
+		self.assertContains(reader, 'data-comment-id="{}"'.format(parent.pk))
+		self.assertContains(reader, 'reply-form')
+
+	def test_reply_cannot_reference_a_comment_from_another_post(self):
+		self.client.force_login(self.user)
+		parent = Comment.objects.create(
+			post=self.post,
+			author=self.user,
+			content='Parent comment',
+		)
+		other_post = Post.objects.create(
+			title='Another post',
+			content='Other content',
+			author=self.user,
+			category=self.category,
+		)
+		response = self.client.post(
+			'/api/comments/',
+			data=json.dumps({
+				'post': other_post.pk,
+				'parent': parent.pk,
+				'content': 'Cross-post reply',
+			}),
+			content_type='application/json'
+		)
+		self.assertEqual(response.status_code, 400)
+
+	def test_page_header_uses_saved_profile_name_and_photo(self):
+		self.user.first_name = 'Avery'
+		self.user.last_name = 'Writer'
+		self.user.save()
+		UserProfile.objects.create(
+			user=self.user,
+			photo='profile_photos/avery.png'
+		)
+		self.client.force_login(self.user)
+		response = self.client.get('/')
+		self.assertContains(response, 'Avery Writer')
+		self.assertContains(response, '/media/profile_photos/avery.png')
+		self.assertNotContains(response, '@curator')

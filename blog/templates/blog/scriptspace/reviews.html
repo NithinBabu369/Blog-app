@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annotations — ScriptSpace</title>
+  <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      primary: '#094cb2', surface: '#faf9fa', 'surface-container-low': '#f5f3f4',
+      'on-surface': '#1b1c1d', secondary: '#5a5f63', 'outline-variant': '#c3c6d5'
+    }, fontFamily: { headline: ['Noto Serif', 'serif'], body: ['Inter', 'sans-serif'], label: ['Public Sans', 'sans-serif'] } } } };
+  </script>
+</head>
+<body class="min-h-screen bg-surface font-body text-on-surface">
+  <header class="border-b border-outline-variant/40 bg-white">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+      <a class="font-headline text-xl font-bold" href="/">ScriptSpace</a>
+      <nav class="flex items-center gap-5 font-label text-sm">
+        <a class="text-secondary hover:text-on-surface" href="{% url 'scriptspace_dashboard' %}">Dashboard</a>
+        {% include 'blog/scriptspace/partials/user_identity.html' %}
+      </nav>
+    </div>
+  </header>
+  <main class="mx-auto max-w-5xl px-6 py-12">
+    <div class="mb-8">
+      <p class="font-label text-xs font-semibold uppercase tracking-widest text-secondary">Reader feedback</p>
+      <h1 class="mt-2 font-headline text-3xl font-semibold">Recent annotations</h1>
+      <p class="mt-2 text-sm text-secondary">Your most recently annotated manuscripts appear first.</p>
+    </div>
+    <form class="mb-8 flex flex-col gap-3 sm:flex-row" method="get" action="{% url 'reviews' %}">
+      <label class="sr-only" for="annotation-search">Search annotations</label>
+      <input class="min-w-0 flex-1 rounded-lg border border-outline-variant bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" id="annotation-search" name="q" placeholder="Search manuscript, annotation, or writer" type="search" value="{{ query }}">
+      <button class="rounded-lg bg-primary px-5 py-3 font-label text-sm font-semibold text-white hover:opacity-90" type="submit">Search</button>
+      {% if query %}<a class="rounded-lg bg-white px-5 py-3 text-center font-label text-sm text-secondary" href="{% url 'reviews' %}">Clear</a>{% endif %}
+    </form>
+    <p class="mb-4 font-label text-xs text-secondary">{{ annotation_count }} matching annotation{{ annotation_count|pluralize }}</p>
+    <div class="divide-y divide-outline-variant/50 border-y border-outline-variant/50">
+      {% for group in annotation_groups %}
+        <section class="py-7">
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+            <a class="font-headline text-xl font-semibold hover:text-primary" href="/reader.html?id={{ group.post.pk }}">{{ group.post.title }}</a>
+            <span class="font-label text-xs text-secondary">Latest {{ group.latest_annotation|date:"M j, Y · g:i a" }}</span>
+          </div>
+          <div class="space-y-4">
+            {% for annotation in group.annotations %}
+              <article class="border-l-2 border-primary/40 pl-4">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <span class="font-label text-xs font-semibold">{{ annotation.author.username }}</span>
+                  <time class="font-label text-xs text-secondary" datetime="{{ annotation.created_at|date:'c' }}">{{ annotation.created_at|date:"M j, Y · g:i a" }}</time>
+                </div>
+                <p class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-on-surface">{{ annotation.content }}</p>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% empty %}
+        <p class="py-12 text-center text-sm text-secondary">No annotations match this search yet.</p>
+      {% endfor %}
+    </div>
+  </main>
+</body>
+</html>

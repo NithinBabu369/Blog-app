@@ -72,20 +72,130 @@
     }
 
     const postId = new URLSearchParams(window.location.search).get('id');
-    if (postId) {
-      fetch(`/api/posts/${encodeURIComponent(postId)}/`)
-        .then(async (response) => {
-          const post = await response.json();
-          if (!response.ok) throw responseError(post, 'Could not load this manuscript.');
-          const title = document.getElementById('reader-title');
-          const author = document.getElementById('reader-author');
-          const content = document.getElementById('reader-content');
-          if (title) title.textContent = post.title;
-          if (author) author.textContent = post.author;
-          if (content) content.textContent = post.content;
-          document.title = `${post.title} | ScriptSpace`;
-        })
-        .catch((error) => window.ScriptSpace.showToast(error.message));
+
+    async function submitComment(textarea, parentId = null) {
+      const content = textarea.value.trim();
+      if (!content) {
+        textarea.focus();
+        return;
+      }
+      if (!postId) {
+        window.ScriptSpace.showToast('Select a published manuscript before commenting.');
+        return;
+      }
+
+      try {
+        const payload = { post: Number(postId), content };
+        if (parentId) payload.parent = Number(parentId);
+        const response = await fetch('/api/comments/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken'),
+          },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw responseError(result, 'Sign in before posting a comment.');
+        }
+        textarea.value = '';
+        await loadComments();
+        window.ScriptSpace.showToast(parentId ? 'Your reply has been posted.' : 'Your comment has been posted.');
+      } catch (error) {
+        window.ScriptSpace.showToast(error.message);
+      }
+    }
+
+    function createCommentElement(comment, repliesByParent, canReply) {
+      const item = document.createElement('article');
+      item.className = 'rounded-xl bg-surface-container-lowest p-5 sm:p-6';
+      item.dataset.commentId = comment.id;
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center gap-3';
+      const avatar = comment.author_photo_url
+        ? document.createElement('img')
+        : document.createElement('span');
+      avatar.className = 'h-9 w-9 shrink-0 rounded-full object-cover';
+      if (comment.author_photo_url) {
+        avatar.src = comment.author_photo_url;
+        avatar.alt = `${comment.author} profile photo`;
+      } else {
+        avatar.classList.add('flex', 'items-center', 'justify-center', 'bg-surface-container-high', 'text-xs', 'font-label', 'font-semibold', 'text-on-surface');
+        avatar.textContent = comment.author.trim().charAt(0).toUpperCase() || '?';
+      }
+      const authorDetails = document.createElement('div');
+      const author = document.createElement('strong');
+      author.className = 'block font-label text-sm font-semibold text-on-surface';
+      author.textContent = comment.author;
+      const date = document.createElement('time');
+      date.className = 'mt-0.5 block text-[11px] font-label text-on-surface-variant';
+      date.dateTime = comment.created_at;
+      date.textContent = new Date(comment.created_at).toLocaleString();
+      authorDetails.append(author, date);
+      header.append(avatar, authorDetails);
+
+      const body = document.createElement('p');
+      body.className = 'mt-4 whitespace-pre-wrap text-sm font-body leading-relaxed text-on-surface';
+      body.textContent = comment.content;
+      item.append(header, body);
+
+      if (canReply) {
+        const replyToggle = document.createElement('button');
+        replyToggle.className = 'reply-toggle mt-3 inline-flex items-center gap-1 text-xs font-label font-semibold text-primary hover:underline';
+        replyToggle.type = 'button';
+        replyToggle.setAttribute('aria-expanded', 'false');
+        replyToggle.innerHTML = '<span class="material-symbols-outlined text-sm">reply</span>Reply';
+
+        const replyForm = document.createElement('form');
+        replyForm.className = 'reply-form mt-3 hidden space-y-2';
+        const replyInput = document.createElement('textarea');
+        replyInput.className = 'reply-input w-full resize-y rounded-lg bg-surface-container-low p-3 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20';
+        replyInput.rows = 2;
+        replyInput.maxLength = 5000;
+        replyInput.placeholder = 'Write a reply...';
+        replyInput.required = true;
+        const actions = document.createElement('div');
+        actions.className = 'flex justify-end gap-2';
+        const cancel = document.createElement('button');
+        cancel.className = 'reply-cancel rounded-lg px-3 py-1.5 text-xs font-label text-secondary hover:bg-surface-container-low';
+        cancel.type = 'button';
+        cancel.textContent = 'Cancel';
+        const submit = document.createElement('button');
+        submit.className = 'rounded-lg bg-primary px-3 py-1.5 text-xs font-label font-semibold text-white hover:opacity-90';
+        submit.type = 'submit';
+        submit.textContent = 'Reply';
+        actions.append(cancel, submit);
+        replyForm.append(replyInput, actions);
+
+        replyToggle.addEventListener('click', () => {
+          const isOpen = replyForm.classList.toggle('hidden') === false;
+          replyToggle.setAttribute('aria-expanded', String(isOpen));
+          if (isOpen) replyInput.focus();
+        });
+        cancel.addEventListener('click', () => {
+          replyForm.classList.add('hidden');
+          replyToggle.setAttribute('aria-expanded', 'false');
+          replyInput.value = '';
+        });
+        replyForm.addEventListener('submit', (event) => {
+          event.preventDefault();
+          submitComment(replyInput, comment.id);
+        });
+        item.append(replyToggle, replyForm);
+      }
+
+      const replies = repliesByParent.get(Number(comment.id)) || [];
+      if (replies.length) {
+        const thread = document.createElement('div');
+        thread.className = 'mt-4 space-y-3 border-l-2 border-surface-container-highest pl-3 sm:pl-5';
+        replies.forEach((reply) => {
+          thread.appendChild(createCommentElement(reply, repliesByParent, canReply));
+        });
+        item.appendChild(thread);
+      }
+      return item;
     }
 
     async function loadComments() {
@@ -96,168 +206,48 @@
       if (!response.ok || !Array.isArray(comments)) {
         throw responseError(comments, 'Could not load comments.');
       }
+      const postComments = comments.filter((comment) => Number(comment.post) === Number(postId));
       container.replaceChildren();
-      comments
-        .filter((comment) => Number(comment.post) === Number(postId))
+      const count = document.getElementById('comment-count');
+      if (count) count.textContent = String(postComments.length);
+      if (!postComments.length) {
+        const empty = document.createElement('p');
+        empty.className = 'py-8 text-center text-sm text-secondary';
+        empty.textContent = 'No comments yet. Start the discussion.';
+        container.appendChild(empty);
+      }
+      const repliesByParent = new Map();
+      postComments.forEach((comment) => {
+        if (comment.parent === null) return;
+        const parentId = Number(comment.parent);
+        if (!repliesByParent.has(parentId)) repliesByParent.set(parentId, []);
+        repliesByParent.get(parentId).push(comment);
+      });
+      repliesByParent.forEach((replies) => {
+        replies.sort((left, right) => new Date(left.created_at) - new Date(right.created_at));
+      });
+      const canReply = container.dataset.canReply === 'true';
+      postComments
+        .filter((comment) => comment.parent === null)
+        .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
         .forEach((comment) => {
-          const item = document.createElement('article');
-          item.className = 'bg-surface-container-lowest rounded-xl p-6';
-          const author = document.createElement('strong');
-          author.className = 'font-label text-sm font-semibold text-on-surface';
-          author.textContent = comment.author;
-          const body = document.createElement('p');
-          body.className = 'mt-4 text-sm font-body text-on-surface leading-relaxed';
-          body.textContent = comment.content;
-          const date = document.createElement('small');
-          date.className = 'mt-3 block text-xs font-label text-secondary';
-          date.textContent = new Date(comment.created_at).toLocaleString();
-          item.append(author, body, date);
-          container.appendChild(item);
+          container.appendChild(createCommentElement(comment, repliesByParent, canReply));
         });
     }
 
     if (postId) loadComments().catch((error) => window.ScriptSpace.showToast(error.message));
 
-    let isBookmarked = false;
-    window.toggleBookmark = function () {
-      isBookmarked = !isBookmarked;
-      const icon = document.getElementById('bookmark-icon');
-      const label = document.getElementById('bookmark-label');
-      if (icon) {
-        icon.innerText = isBookmarked ? 'bookmark' : 'bookmark_border';
-        if (isBookmarked) {
-          icon.classList.add('text-[#094cb2]');
-        } else {
-          icon.classList.remove('text-[#094cb2]');
-        }
-      }
-      if (label) {
-        label.innerText = isBookmarked ? 'Saved' : 'Bookmark';
-      }
-      window.ScriptSpace.showToast(
-        isBookmarked
-          ? 'Screenplay saved to your private ScriptSpace library.'
-          : 'Removed from your library.'
-      );
-    };
-
-    window.openContactModal = function () {
-      const modal = document.getElementById('contact-modal');
-      const card = document.getElementById('modal-card');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      setTimeout(() => {
-        modal.classList.remove('opacity-0');
-        if (card) {
-          card.classList.remove('scale-95');
-          card.classList.add('scale-100');
-        }
-      }, 10);
-    };
-
-    window.closeContactModal = function () {
-      const modal = document.getElementById('contact-modal');
-      const card = document.getElementById('modal-card');
-      if (!modal) return;
-      modal.classList.add('opacity-0');
-      if (card) {
-        card.classList.remove('scale-100');
-        card.classList.add('scale-95');
-      }
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 200);
-    };
-
-    window.handleContactSubmit = function (e) {
-      if (e) e.preventDefault();
-      window.closeContactModal();
-      window.ScriptSpace.showToast(
-        "Inquiry dispatched directly to Maya Lin's verified representation."
-      );
-    };
-
     window.postNewComment = async function () {
       const textarea = document.getElementById('comment-input');
       if (!textarea) return;
-      const content = textarea.value.trim();
-      if (!content) {
-        textarea.focus();
-        return;
-      }
-
-      if (postId) {
-        try {
-          const response = await fetch('/api/comments/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': getCookie('csrftoken'),
-            },
-            body: JSON.stringify({ post: Number(postId), content }),
-          });
-          const result = await response.json();
-          if (!response.ok) {
-            throw responseError(result, 'Sign in before posting a comment.');
-          }
-          textarea.value = '';
-          await loadComments();
-          window.ScriptSpace.showToast('Your comment has been posted.');
-        } catch (error) {
-          window.ScriptSpace.showToast(error.message);
-        }
-        return;
-      }
-
-      const container = document.getElementById('comments-container');
-      if (container) {
-        const newComment = document.createElement('div');
-        newComment.className =
-          'bg-surface-container-lowest rounded-xl p-6 transition-all border-l-2 border-[#094cb2] animate-fade-in mb-6';
-        newComment.innerHTML = `
-          <div class="flex items-start justify-between gap-4">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-full bg-[#094cb2] flex items-center justify-center text-white font-headline font-semibold text-xs">
-                C
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <span class="font-label text-sm font-semibold text-on-surface">Curator</span>
-                  <span class="bg-[#d9e2ff] text-[#094cb2] px-2 py-0.5 rounded text-[10px] font-label uppercase font-medium">Just Now</span>
-                </div>
-                <span class="text-[11px] font-label text-secondary">Archived Reader</span>
-              </div>
-            </div>
-          </div>
-          <p class="mt-4 text-sm font-body text-on-surface leading-relaxed">${escapeHtml(content)}</p>
-          <div class="mt-4 flex items-center gap-4 text-xs font-label text-secondary">
-            <button class="flex items-center gap-1 hover:text-[#094cb2] transition-colors" onclick="this.querySelector('span:last-child').innerText = parseInt(this.querySelector('span:last-child').innerText || '0') + 1">
-              <span class="material-symbols-outlined text-sm">thumb_up</span>
-              <span>1</span>
-            </button>
-            <span class="text-[#6d5e00] text-[11px]">Note published</span>
-          </div>
-        `;
-        container.prepend(newComment);
-      }
-
-      textarea.value = '';
-      window.ScriptSpace.showToast('Your note has been posted to the peer review discussion.');
+      await submitComment(textarea);
     };
 
     window.copyExcerptLink = function () {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(window.location.href);
       }
-      window.ScriptSpace.showToast("Link to 'The Obsidian Frequency' copied to clipboard.");
-    };
-
-    window.downloadPdfPrompt = function () {
-      window.ScriptSpace.showToast('Generating standardized industry WGA PDF preview proof...');
-    };
-
-    window.openFullDraftNotification = function () {
-      window.openContactModal();
+      window.ScriptSpace.showToast('Manuscript link copied.');
     };
   }
 
@@ -266,14 +256,20 @@
   // -------------------------------------------------------------
   function initWrite() {
     const formatButtons = document.querySelectorAll('.format-btn');
+    const formatSelector = document.getElementById('format-selector');
     formatButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         formatButtons.forEach((b) => {
-          b.classList.remove('bg-[#094cb2]', 'text-white', 'shadow-sm');
-          b.classList.add('bg-[#e3e2e3]', 'text-[#1b1c1d]');
+          b.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+          b.classList.add('bg-surface-container-highest', 'text-on-surface');
         });
-        btn.classList.add('bg-[#094cb2]', 'text-white', 'shadow-sm');
-        btn.classList.remove('bg-[#e3e2e3]', 'text-[#1b1c1d]');
+        btn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-highest', 'text-on-surface');
+        if (formatSelector) {
+          formatSelector.dataset.selectedFormat = btn.dataset.format;
+        }
+        const editor = document.getElementById('editor-canvas');
+        if (editor) editor.dataset.format = btn.dataset.format;
       });
     });
 
@@ -358,19 +354,30 @@
     const fontSerif = document.getElementById('font-serif');
     const editor = document.getElementById('editor-canvas');
     const titleInput = document.getElementById('manuscript-title');
-    const postId = new URLSearchParams(window.location.search).get('id');
+    const params = new URLSearchParams(window.location.search);
+    let postId = params.get('id');
+    let isDraft = params.get('draft') === '1';
+
+    function selectFormat(format) {
+      const selected = Array.from(formatButtons).find((button) => button.dataset.format === format)
+        || formatButtons[0];
+      if (!selected) return;
+      selected.click();
+      if (editor) editor.dataset.format = selected.dataset.format;
+    }
 
     if (postId) {
-      fetch(`/api/posts/${encodeURIComponent(postId)}/`)
+      const endpoint = isDraft ? '/api/drafts/' : '/api/posts/';
+      fetch(`${endpoint}${encodeURIComponent(postId)}/`)
         .then(async (response) => {
           const post = await response.json();
           if (!response.ok) throw responseError(post, 'Could not load this manuscript.');
           if (titleInput) titleInput.value = post.title;
           if (editor) {
             editor.innerText = post.content;
-            editor.dataset.categoryId = post.category.id;
             editor.dispatchEvent(new Event('input', { bubbles: true }));
           }
+          selectFormat(post.format);
         })
         .catch((error) => window.ScriptSpace.showToast(error.message));
     } else {
@@ -379,12 +386,15 @@
         if (draft) {
           if (titleInput) titleInput.value = draft.title || '';
           if (editor) editor.innerText = draft.content || '';
+          selectFormat(draft.format || 'screenplay');
         } else {
           if (titleInput) titleInput.value = '';
           if (editor) editor.innerText = '';
+          selectFormat('screenplay');
         }
       } catch {
         localStorage.removeItem('scriptspace-draft');
+        selectFormat('screenplay');
       }
     }
 
@@ -453,12 +463,44 @@
 
     const draftBtn = document.getElementById('draft-btn');
     if (draftBtn) {
-      draftBtn.addEventListener('click', () => {
-        localStorage.setItem('scriptspace-draft', JSON.stringify({
-          title: document.getElementById('manuscript-title')?.value || '',
-          content: editor?.innerText || '',
-        }));
-        window.ScriptSpace.showToast('Draft saved on this device.');
+      draftBtn.addEventListener('click', async () => {
+        const title = titleInput?.value.trim();
+        const content = editor?.innerText.trim();
+        if (!title || !content) {
+          window.ScriptSpace.showToast('Add a title and manuscript text before saving a draft.');
+          return;
+        }
+        draftBtn.disabled = true;
+        try {
+          const format = editor?.dataset.format || 'screenplay';
+          const payload = {
+            title,
+            content,
+            format,
+            is_draft: true,
+          };
+          const endpoint = postId
+            ? `${isDraft ? '/api/drafts/' : '/api/posts/'}${encodeURIComponent(postId)}/`
+            : '/api/drafts/';
+          const response = await fetch(endpoint, {
+            method: postId ? 'PATCH' : 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify(payload),
+          });
+          const draft = await response.json();
+          if (!response.ok) throw responseError(draft, 'Could not save this draft. Sign in to continue.');
+          postId = String(draft.id);
+          isDraft = true;
+          window.history.replaceState(null, '', `/write.html?id=${postId}&draft=1`);
+          window.ScriptSpace.showToast('Draft saved to your private dashboard.');
+        } catch (error) {
+          window.ScriptSpace.showToast(error.message);
+        } finally {
+          draftBtn.disabled = false;
+        }
       });
     }
 
@@ -484,37 +526,23 @@
         publishBtn.innerHTML =
           '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span><span>Archiving...</span>';
         try {
-          const categoriesResponse = await fetch('/api/categories/');
-          const categories = await categoriesResponse.json();
-          if (!categoriesResponse.ok) {
-            throw responseError(categories, 'Could not load manuscript categories.');
-          }
-
-          let category = categories[0];
-          if (!category) {
-            const categoryResponse = await fetch('/api/categories/', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken'),
-              },
-              body: JSON.stringify({ name: 'Manuscripts' }),
-            });
-            category = await categoryResponse.json();
-            if (!categoryResponse.ok) {
-              throw responseError(category, 'Sign in before publishing a manuscript.');
-            }
-          }
-
-          const postId = new URLSearchParams(window.location.search).get('id');
-          const endpoint = postId ? `/api/posts/${postId}/` : '/api/posts/';
+          const format = editor?.dataset.format || 'screenplay';
+          const payload = {
+            title,
+            content,
+            format,
+            is_draft: false,
+          };
+          const endpoint = postId
+            ? `${isDraft ? '/api/drafts/' : '/api/posts/'}${encodeURIComponent(postId)}/`
+            : '/api/posts/';
           const response = await fetch(endpoint, {
-            method: postId ? 'PUT' : 'POST',
+            method: postId ? 'PATCH' : 'POST',
             headers: {
               'Content-Type': 'application/json',
               'X-CSRFToken': getCookie('csrftoken'),
             },
-            body: JSON.stringify({ title, content, category_id: category.id }),
+            body: JSON.stringify(payload),
           });
           const post = await response.json();
           if (!response.ok) {
@@ -537,14 +565,45 @@
   function initHome() {
     const searchInput = document.getElementById('manuscript-search');
     const getArticles = () => document.querySelectorAll('#posts-grid article');
+    const postsGrid = document.getElementById('posts-grid');
+    const sortSelect = document.getElementById('posts-sort');
+    let activeCategory = 'all';
+    let activeSearch = '';
+    let activeSort = 'newest';
+
+    function filterPosts() {
+      getArticles().forEach((article) => {
+        const format = article.dataset.format;
+        const matchesCategory = activeCategory === 'all'
+          || (activeCategory === format);
+        const matchesSearch = article.innerText.toLowerCase().includes(activeSearch);
+        article.style.display = matchesCategory && matchesSearch ? '' : 'none';
+      });
+    }
+
+    function sortPosts() {
+      if (!postsGrid) return;
+      const articles = Array.from(getArticles());
+      articles.sort((left, right) => {
+        if (activeSort === 'oldest') {
+          return Number(left.dataset.createdAt) - Number(right.dataset.createdAt);
+        }
+        if (activeSort === 'popular') {
+          return Number(right.dataset.views) - Number(left.dataset.views);
+        }
+        if (activeSort === 'discussed') {
+          return Number(right.dataset.comments) - Number(left.dataset.comments);
+        }
+        return Number(right.dataset.createdAt) - Number(left.dataset.createdAt);
+      });
+      articles.forEach((article) => postsGrid.appendChild(article));
+      filterPosts();
+    }
 
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
-        const q = e.target.value.toLowerCase().trim();
-        getArticles().forEach((art) => {
-          const text = art.innerText.toLowerCase();
-          art.style.display = text.includes(q) ? '' : 'none';
-        });
+        activeSearch = e.target.value.toLowerCase().trim();
+        filterPosts();
       });
     }
 
@@ -552,88 +611,21 @@
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         filterButtons.forEach((b) => {
-          b.classList.remove('bg-[#e3e2e3]', 'text-[#1b1c1d]', 'font-semibold', 'shadow-sm');
-          b.classList.add('bg-[#f5f3f4]', 'text-[#5a5f63]');
+          b.classList.remove('bg-surface-container-highest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+          b.classList.add('bg-surface-container-low', 'text-secondary');
         });
-        btn.classList.add('bg-[#e3e2e3]', 'text-[#1b1c1d]', 'font-semibold', 'shadow-sm');
-        btn.classList.remove('bg-[#f5f3f4]', 'text-[#5a5f63]');
+        btn.classList.add('bg-surface-container-highest', 'text-on-surface', 'font-semibold', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-low', 'text-secondary');
 
-        const category = btn.getAttribute('data-category');
-        getArticles().forEach((art) => {
-          if (category === 'all') {
-            art.style.display = '';
-          } else if (category === 'scripts') {
-            const hasTag =
-              art.innerText.includes('Screenplay') || art.innerText.includes('Pilot Script');
-            art.style.display = hasTag ? '' : 'none';
-          } else if (category === 'stories') {
-            const hasTag = art.innerText.includes('Short Story');
-            art.style.display = hasTag ? '' : 'none';
-          } else if (category === 'drafts') {
-            const hasTag = art.innerText.includes('Draft Excerpt');
-            art.style.display = hasTag ? '' : 'none';
-          }
-        });
+        activeCategory = btn.getAttribute('data-category');
+        filterPosts();
       });
     });
 
-    async function loadPosts() {
-      const container = document.getElementById('posts-grid');
-      if (!container) return;
-      try {
-        const response = await fetch('/api/posts/');
-        const posts = await response.json();
-        if (!response.ok || !Array.isArray(posts)) return;
-        container.replaceChildren();
-        if (!posts.length) {
-          const empty = document.createElement('p');
-          empty.className = 'col-span-full py-12 text-center text-sm text-secondary';
-          empty.textContent = 'No manuscripts have been published yet.';
-          container.appendChild(empty);
-          return;
-        }
-
-        posts.forEach((post) => {
-          const article = document.createElement('article');
-          const category = escapeHtml(post.category?.name || 'Manuscript');
-          const title = escapeHtml(post.title);
-          const content = escapeHtml((post.content || '').slice(0, 220));
-          const author = escapeHtml(post.author || 'Writer');
-          const postUrl = `reader.html?id=${encodeURIComponent(post.id)}`;
-          article.className = 'group flex flex-col justify-between bg-surface-container-lowest rounded-xl p-7 shadow-[0_2px_16px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 transition-all duration-300';
-          article.innerHTML = `
-            <div>
-              <span class="inline-flex px-2.5 py-1 rounded bg-surface-container text-primary font-label text-xs font-medium">${category}</span>
-              <a class="block group-hover:text-primary transition-colors text-decoration-none mt-5" href="${postUrl}">
-                <h2 class="font-headline text-2xl font-bold text-on-surface mb-3">${title}</h2>
-              </a>
-              <p class="font-body text-sm text-secondary leading-relaxed mb-6">${content}</p>
-            </div>
-            <div class="flex items-center justify-between pt-4 border-t border-surface-container">
-              <span class="font-label text-xs text-on-surface">${author}</span>
-              <a class="font-label text-xs text-primary hover:underline" href="${postUrl}">Read manuscript</a>
-            </div>`;
-          container.appendChild(article);
-        });
-      } catch {
-        // Keep the sample cards visible if the API is unavailable.
-      }
-    }
-
-    loadPosts();
-
-    const loadMoreBtn = document.getElementById('load-more-btn');
-    if (loadMoreBtn) {
-      loadMoreBtn.addEventListener('click', function () {
-        this.innerHTML =
-          '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span><span>Retrieving Archive...</span>';
-        this.disabled = true;
-        setTimeout(() => {
-          this.innerHTML =
-            '<span class="material-symbols-outlined text-[18px]">check</span><span>All Curations Loaded</span>';
-          this.classList.add('opacity-75');
-          window.ScriptSpace.showToast('148 indexed entries loaded.');
-        }, 800);
+    if (sortSelect) {
+      sortSelect.addEventListener('change', () => {
+        activeSort = sortSelect.value;
+        sortPosts();
       });
     }
   }
@@ -775,25 +767,25 @@
   // -------------------------------------------------------------
   function initDashboard() {
     const tabs = document.querySelectorAll('.tab-btn');
+    let activeFilter = 'all';
+
+    function applyDashboardFilter() {
+      document.querySelectorAll('.post-row').forEach((row) => {
+        row.hidden = activeFilter !== 'all' && row.dataset.status !== activeFilter;
+      });
+    }
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
         tabs.forEach((t) => {
-          t.classList.remove('bg-[#ffffff]', 'text-[#1b1c1d]', 'shadow-xs');
-          t.classList.add('text-[#5a5f63]');
+          t.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-xs');
+          t.classList.add('text-secondary');
         });
-        tab.classList.add('bg-[#ffffff]', 'text-[#1b1c1d]', 'shadow-xs');
-        tab.classList.remove('text-[#5a5f63]');
+        tab.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-xs');
+        tab.classList.remove('text-secondary');
 
-        const filter = tab.getAttribute('data-filter');
-        document.querySelectorAll('.post-row').forEach((row) => {
-          const status = row.getAttribute('data-status');
-          if (filter === 'all' || status === filter) {
-            row.style.display = '';
-          } else {
-            row.style.display = 'none';
-          }
-        });
+        activeFilter = tab.getAttribute('data-filter');
+        applyDashboardFilter();
       });
     });
 
@@ -801,40 +793,62 @@
       const body = document.getElementById('postsTableBody');
       if (!body) return;
       try {
-        const response = await fetch('/api/posts/');
-        const posts = await response.json();
-        if (!response.ok || !Array.isArray(posts)) return;
+        const [publishedResponse, draftsResponse] = await Promise.all([
+          fetch('/api/posts/'),
+          fetch('/api/drafts/'),
+        ]);
+        const [publishedPosts, drafts] = await Promise.all([
+          publishedResponse.json(),
+          draftsResponse.json(),
+        ]);
+        if (!publishedResponse.ok || !draftsResponse.ok
+          || !Array.isArray(publishedPosts) || !Array.isArray(drafts)) return;
         const username = document.body.dataset.username;
-        const ownPosts = posts.filter((post) => post.author === username);
+        const ownPosts = [
+          ...publishedPosts.filter((post) => post.author === username),
+          ...drafts,
+        ];
         body.replaceChildren();
         if (!ownPosts.length) {
           const row = document.createElement('tr');
-          row.innerHTML = '<td class="py-8 px-6 text-center text-secondary" colspan="5">You have not published any manuscripts yet.</td>';
+          row.innerHTML = '<td class="py-8 px-6 text-center text-secondary" colspan="5">Your archive is empty. Start a manuscript to see it here.</td>';
           body.appendChild(row);
           return;
         }
 
         ownPosts.forEach((post) => {
+          const isPostDraft = post.is_draft === true;
+          const formatLabels = {
+            screenplay: 'Screenplay',
+            story: 'Short Story',
+            treatment: 'Treatment',
+          };
           const row = document.createElement('tr');
           row.className = 'post-row group hover:bg-surface-container-low/40 transition-colors';
           row.dataset.id = post.id;
-          row.dataset.status = 'published';
+          row.dataset.status = isPostDraft ? 'draft' : 'published';
           row.dataset.livePost = 'true';
+          row.dataset.endpoint = `${isPostDraft ? '/api/drafts/' : '/api/posts/'}${encodeURIComponent(post.id)}/`;
+          const writeUrl = `write.html?id=${encodeURIComponent(post.id)}${isPostDraft ? '&draft=1' : ''}`;
+          const viewAction = isPostDraft
+            ? ''
+            : `<a class="p-2 text-secondary hover:text-primary" href="reader.html?id=${encodeURIComponent(post.id)}" title="View manuscript">View</a>`;
           row.innerHTML = `
             <td class="py-5 px-6"><div class="flex flex-col">
               <span class="font-headline text-base font-semibold text-on-surface">${escapeHtml(post.title)}</span>
               <span class="font-body text-xs text-secondary mt-0.5 line-clamp-1">${escapeHtml((post.content || '').slice(0, 140))}</span>
             </div></td>
-            <td class="py-5 px-6"><span class="inline-flex px-2.5 py-1 rounded font-label text-xs bg-primary-fixed text-on-primary-fixed">${escapeHtml(post.category?.name || 'Manuscript')}</span></td>
-            <td class="py-5 px-6 text-xs text-secondary">Published</td>
+            <td class="py-5 px-6"><span class="inline-flex px-2.5 py-1 rounded font-label text-xs bg-primary-fixed text-on-primary-fixed">${escapeHtml(formatLabels[post.format] || 'Manuscript')}</span></td>
+            <td class="py-5 px-6 text-xs text-secondary">${isPostDraft ? 'Private draft' : `${Number(post.view_count) || 0} reads`}</td>
             <td class="py-5 px-6 text-xs text-secondary">${escapeHtml(new Date(post.created_at).toLocaleDateString())}</td>
             <td class="py-5 px-6 text-right"><div class="inline-flex items-center gap-1">
-              <a class="p-2 text-secondary hover:text-primary" href="reader.html?id=${encodeURIComponent(post.id)}" title="View manuscript">View</a>
-              <a class="p-2 text-secondary hover:text-primary" href="write.html?id=${encodeURIComponent(post.id)}" title="Edit manuscript">Edit</a>
+              ${viewAction}
+              <a class="p-2 text-secondary hover:text-primary" href="${writeUrl}" title="Edit manuscript">Edit</a>
               <button class="delete-trigger p-2 text-secondary hover:text-red-600" data-title="${escapeHtml(post.title)}" title="Delete manuscript" type="button">Delete</button>
             </div></td>`;
           body.appendChild(row);
         });
+        applyDashboardFilter();
         bindDeleteButtons();
       } catch {
         // Keep the sample rows visible if the API is unavailable.
@@ -897,7 +911,7 @@
         }
         confirmDeleteBtn.disabled = true;
         try {
-          const response = await fetch(`/api/posts/${activeRowToDelete.dataset.id}/`, {
+          const response = await fetch(activeRowToDelete.dataset.endpoint, {
             method: 'DELETE',
             headers: { 'X-CSRFToken': getCookie('csrftoken') },
           });

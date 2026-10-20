@@ -62,12 +62,7 @@
       </div>
       <div class="flex items-center gap-4">
         <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
-        <a class="flex items-center gap-3 pl-2" href="auth.html">
-          <span class="hidden sm:inline text-xs font-label font-medium text-secondary">@curator</span>
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
-            <span class="material-symbols-outlined text-[18px]">person</span>
-          </div>
-        </a>
+        {% include 'blog/scriptspace/partials/user_identity.html' %}
       </div>
     </div>
   </header>
@@ -90,7 +85,7 @@
               <span class="material-symbols-outlined text-[16px] text-tertiary">history_edu</span>
               <span id="word-count">248 words</span>
               <span class="text-outline-variant">·</span>
-              <span id="read-time">~1 min read</span>
+              <span id="read-time">0 min read</span>
             </div>
             <button class="p-1.5 rounded-lg bg-surface-container text-secondary hover:text-on-surface transition-colors cursor-pointer" id="zen-toggle" title="Toggle Focus Mode" type="button">
               <span class="material-symbols-outlined text-[18px]">fit_screen</span>

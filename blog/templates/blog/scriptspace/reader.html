@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ScriptSpace — The Obsidian Frequency by Maya Lin</title>
+  <title>{% if post %}{{ post.title }} by {{ post.author.get_full_name|default:post.author.username }}{% else %}Manuscript{% endif %} | ScriptSpace</title>
   <link rel="stylesheet" href="{% static 'blog/scriptspace/css/scriptspace.css' %}">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -62,37 +62,29 @@
       </div>
       <div class="flex items-center gap-4">
         <a class="hidden sm:inline-flex items-center justify-center px-4 py-1.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_1px_6px_rgba(9,76,178,0.2)]" href="write.html">New Script</a>
-        <a class="flex items-center gap-3 pl-2" href="auth.html">
-          <span class="hidden sm:inline text-xs font-label font-medium text-on-surface-variant">@curator</span>
-          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
-            <span class="material-symbols-outlined text-[18px]">person</span>
-          </div>
-        </a>
+        {% include 'blog/scriptspace/partials/user_identity.html' %}
       </div>
     </div>
   </header>
 
   <main class="w-full pt-16 bg-surface min-h-[calc(100vh-14rem)]">
     <div class="flex flex-col w-full">
+      {% if post %}
       <!-- Archival Context Banner & Reading Progress Bar -->
       <aside class="sticky top-16 z-40 w-full bg-[#faf9fa]/95 backdrop-blur-md transition-all duration-300">
         <div class="max-w-5xl mx-auto px-6 py-2.5 flex items-center justify-between text-xs font-label">
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6d5e00]/10 text-tertiary font-semibold tracking-wide uppercase text-[10px]">
               <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
-              Registered Draft
+              {{ post.get_format_display }}
             </span>
-            <span class="text-on-surface-variant hidden sm:inline">Archive ID: #SS-8842-OBF</span>
+            <span class="text-on-surface-variant hidden sm:inline">Manuscript #{{ post.pk }}</span>
           </div>
           <div class="flex items-center gap-5">
             <div class="flex items-center gap-2 text-on-surface-variant">
               <span class="material-symbols-outlined text-sm">schedule</span>
-              <span>12 min excerpt</span>
+              <span>{{ read_time_minutes }} min read</span>
             </div>
-            <button class="flex items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors focus:outline-none cursor-pointer" id="bookmark-btn" onclick="toggleBookmark()" title="Save to Archival Library">
-              <span class="material-symbols-outlined text-base" id="bookmark-icon">bookmark_border</span>
-              <span class="hidden md:inline font-medium" id="bookmark-label">Bookmark</span>
-            </button>
           </div>
         </div>
         <div class="w-full bg-surface-container-high h-[2px]">
@@ -103,19 +95,18 @@
       <!-- Editorial Masthead Section -->
       <section class="max-w-5xl mx-auto w-full px-6 pt-12 pb-14 sm:pt-16 sm:pb-20">
         <div class="flex flex-wrap items-center gap-3 mb-6">
-          <span class="font-label text-xs uppercase tracking-widest text-primary font-semibold bg-primary-fixed/40 px-3 py-1 rounded-full">
-            Feature Screenplay
-          </span>
+          <span class="font-label text-xs uppercase tracking-widest text-primary font-semibold bg-primary-fixed/40 px-3 py-1 rounded-full">{{ post.get_format_display }}</span>
           <span class="text-xs font-label text-on-surface-variant">•</span>
-          <span class="text-xs font-label text-on-surface-variant tracking-wider uppercase font-medium">112 Pages</span>
+          <span class="text-xs font-label text-on-surface-variant tracking-wider uppercase font-medium">{{ post.content|wordcount }} words</span>
           <span class="text-xs font-label text-on-surface-variant">•</span>
-          <span class="text-xs font-label text-on-surface-variant">Spec Draft v2.4</span>
+          <span class="text-xs font-label text-on-surface-variant">Published {{ post.created_at|date:"M j, Y" }}</span>
         </div>
 
         <h1 class="font-headline text-4xl sm:text-5xl md:text-6xl text-on-surface font-normal tracking-tight leading-[1.08] mb-6" id="reader-title">
-          The Obsidian Frequency
+          {{ post.title }}
         </h1>
 
+        {% comment %}
         <!-- Logline / Premise Callout -->
         <div class="bg-surface-container-low rounded-xl p-6 sm:p-8 mb-10 max-w-4xl relative overflow-hidden">
           <div class="absolute -right-4 -bottom-4 text-surface-container-highest/60 select-none pointer-events-none">
@@ -126,50 +117,45 @@
             “When an underground broadcast triggers synchronized seismic tremors, an estranged audio engineer must decode the source before the fault line ruptures.”
           </p>
         </div>
+        {% endcomment %}
 
         <!-- Author Profile Card & Metrics -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-surface-container-lowest rounded-2xl p-6 sm:p-8 shadow-sm">
           <div class="lg:col-span-7 flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div class="relative flex-shrink-0">
-              <img class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-surface-container" alt="Maya Lin portrait" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPJKiBfjEgIjn3Tni3bB9dPU8wtpXg5hUu8V4v05HKYht5hCYZs2GmfqgnZLWhF0hmkRlEDkjLlwLwsi2Y524VTy0DKBdsm0mMe92rygYhUNi7p3_dy8wg3bkBaRLsSQXfn1EInfWMzGDjODrThX6WldVPVouhRHzWyo_F20wZieu1WNlwH7bcXsIrdBaCzpdJ_EqSAiVtndlPc2h7TxVKNfBmjkn44iQh6RmSejZRqkUnGO5QKNeM2A"/>
-              <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-600 ring-2 ring-surface-container-lowest" title="Verified Writer"></span>
+              {% if author_profile.photo %}
+                <img class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-surface-container" alt="{{ post.author.username }} profile photo" src="{{ author_profile.photo.url }}"/>
+              {% else %}
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary flex items-center justify-center text-xl font-semibold text-white">{{ post.author.get_full_name|default:post.author.username|first|upper }}</div>
+              {% endif %}
             </div>
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <h2 class="font-headline text-xl text-on-surface font-semibold" id="reader-author">Maya Lin</h2>
-                <span class="material-symbols-outlined text-primary text-[18px]" title="Guild Verified">verified</span>
+                <h2 class="font-headline text-xl text-on-surface font-semibold" id="reader-author">{{ post.author.get_full_name|default:post.author.username }}</h2>
               </div>
-              <p class="text-sm font-body text-on-surface-variant leading-snug">
-                Screenwriter &amp; Sound Designer based in Los Angeles. Nicholl Fellowship Quarterfinalist • WGA Associate.
-              </p>
-              <div class="pt-1 flex items-center gap-4 text-xs font-label text-on-surface-variant">
-                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">location_on</span> Echo Park, CA</span>
-                <span class="flex items-center gap-1"><span class="material-symbols-outlined text-xs">library_books</span> 4 Scripts Published</span>
-              </div>
+              {% if author_profile.professional_title %}<p class="text-sm font-body text-on-surface-variant leading-snug">{{ author_profile.professional_title }}</p>{% endif %}
+              {% if author_profile.bio %}<p class="text-sm font-body text-on-surface-variant leading-snug">{{ author_profile.bio }}</p>{% endif %}
             </div>
           </div>
 
           <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4 pt-4 lg:pt-0">
             <div class="flex items-center gap-6 text-xs font-label text-on-surface-variant">
               <div class="text-left lg:text-right">
-                <span class="block font-headline text-lg text-on-surface font-semibold">3,420</span>
-                <span class="uppercase tracking-wider text-[10px]">Impressions</span>
+                <span class="block font-headline text-lg text-on-surface font-semibold">{{ post.view_count }}</span>
+                <span class="uppercase tracking-wider text-[10px]">Reads</span>
               </div>
               <div class="w-px h-6 bg-surface-container-highest"></div>
               <div class="text-left lg:text-right">
-                <span class="block font-headline text-lg text-on-surface font-semibold">Oct 28</span>
-                <span class="uppercase tracking-wider text-[10px]">Archived</span>
+                <span class="block font-headline text-lg text-on-surface font-semibold">{{ post.created_at|date:"M j" }}</span>
+                <span class="uppercase tracking-wider text-[10px]">Published</span>
               </div>
               <div class="w-px h-6 bg-surface-container-highest"></div>
               <div class="text-left lg:text-right">
-                <span class="block font-headline text-lg text-on-surface font-semibold">24</span>
-                <span class="uppercase tracking-wider text-[10px]">Notes</span>
+                <span class="block font-headline text-lg text-on-surface font-semibold">{{ comment_count }}</span>
+                <span class="uppercase tracking-wider text-[10px]">Comments</span>
               </div>
             </div>
-            <button class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-label font-medium bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-[0_2px_8px_rgba(9,76,178,0.25)] cursor-pointer" onclick="openContactModal()">
-              <span class="material-symbols-outlined text-base">mail</span>
-              <span>Contact Author</span>
-            </button>
+            {% if whatsapp_number %}<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-label font-medium bg-primary text-white hover:opacity-95" href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined text-base">chat</span><span>WhatsApp Author</span></a>{% endif %}
           </div>
         </div>
       </section>
@@ -179,11 +165,12 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6">
           <article class="bg-surface-container-lowest rounded-xl shadow-md p-8 sm:p-14 md:p-20 text-[#121212] font-mono selection:bg-primary-fixed selection:text-on-primary-fixed relative">
             <div class="flex items-center justify-between text-[11px] tracking-wider text-secondary mb-12 select-none uppercase font-sans">
-              <span>ScriptSpace Digital Archive</span>
-              <span>Page 1 of 112 • Draft 2.4</span>
+              <span>{{ post.get_format_display }}</span>
+              <span>{{ post.content|wordcount }} words</span>
             </div>
 
             <!-- Screenplay Text Body -->
+            {% comment %}
             <div class="space-y-6 whitespace-pre-wrap text-[13px] sm:text-[14px] leading-relaxed tracking-normal font-mono" id="reader-content" style="font-family: 'Courier Prime', Courier, 'Courier New', monospace;">
               <p class="font-bold tracking-wider">FADE IN:</p>
               <p class="font-bold tracking-wider pt-2">
@@ -259,17 +246,15 @@
 
               <p class="text-right font-bold tracking-wider pt-6">CUT TO:</p>
             </div>
+            {% endcomment %}
+            <div class="whitespace-pre-wrap break-words text-[13px] sm:text-[14px] leading-relaxed font-mono" id="reader-content" style="font-family: 'Courier Prime', Courier, 'Courier New', monospace;">{{ post.content }}</div>
 
             <!-- Archival Bottom Footnote -->
             <div class="mt-14 pt-8 bg-surface-container-low/40 rounded-lg p-5 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-on-surface-variant">
               <div class="flex items-center gap-2">
                 <span class="material-symbols-outlined text-tertiary text-lg">auto_stories</span>
-                <span>You have completed reading the curated preview excerpt.</span>
+                <span>Published {{ post.created_at|date:"F j, Y" }} · {{ read_time_minutes }} min read</span>
               </div>
-              <button class="text-primary font-medium hover:underline flex items-center gap-1 cursor-pointer" onclick="openFullDraftNotification()">
-                Request Complete 112-Page Master Draft
-                <span class="material-symbols-outlined text-sm">arrow_forward</span>
-              </button>
             </div>
           </article>
 
@@ -277,16 +262,12 @@
           <div class="mt-6 flex flex-wrap items-center justify-between gap-4 px-2">
             <div class="flex items-center gap-2 text-xs font-label text-on-surface-variant">
               <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Draft format compliant with WGA Standard Guidelines</span>
+              <span>{{ post.get_format_display }} · {{ post.content|wordcount }} words</span>
             </div>
             <div class="flex items-center gap-3">
               <button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface text-xs font-label font-medium hover:bg-surface-container-high transition-colors flex items-center gap-1.5 cursor-pointer" onclick="copyExcerptLink()">
                 <span class="material-symbols-outlined text-sm">share</span>
                 <span>Share Excerpt</span>
-              </button>
-              <button class="px-3.5 py-1.5 rounded-lg bg-surface-container text-on-surface text-xs font-label font-medium hover:bg-surface-container-high transition-colors flex items-center gap-1.5 cursor-pointer" onclick="downloadPdfPrompt()">
-                <span class="material-symbols-outlined text-sm">download</span>
-                <span>Download PDF</span>
               </button>
             </div>
           </div>
@@ -298,25 +279,17 @@
         <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
           <div>
             <h2 class="font-headline text-3xl text-on-surface font-semibold tracking-tight">Discussion</h2>
-            <p class="font-label text-xs text-on-surface-variant uppercase tracking-wider mt-1">24 Community Notes • Peer Review Thread</p>
-          </div>
-          <div class="flex items-center gap-2 text-xs font-label text-on-surface-variant">
-            <span>Sort by:</span>
-            <button class="font-semibold text-primary underline underline-offset-4 cursor-pointer">Top Rated</button>
-            <span>•</span>
-            <button class="hover:text-on-surface transition-colors cursor-pointer">Most Recent</button>
+            <p class="font-label text-xs text-on-surface-variant uppercase tracking-wider mt-1"><span id="comment-count">{{ comment_count }}</span> comment{{ comment_count|pluralize }}</p>
           </div>
         </div>
 
         <!-- Leave a Note Form -->
         <div class="bg-surface-container-lowest rounded-2xl p-6 sm:p-7 shadow-sm mb-12">
           <div class="flex items-center gap-3 mb-4">
-            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-headline text-xs font-bold">
-              C
-            </div>
+            <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-headline text-xs font-bold">{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username|first|upper }}{% else %}G{% endif %}</div>
             <div>
-              <span class="font-label text-xs font-semibold text-on-surface">Curator Note</span>
-              <span class="text-xs font-label text-on-surface-variant block">Sharing constructive notes for Maya Lin</span>
+              <span class="font-label text-xs font-semibold text-on-surface">{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% else %}Guest reader{% endif %}</span>
+              <span class="text-xs font-label text-on-surface-variant block">Commenting on {{ post.title }}</span>
             </div>
           </div>
           <div class="relative">
@@ -327,15 +300,25 @@
               <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">visibility</span> Public critique</span>
               <span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm">markdown</span> Formatting supported</span>
             </div>
+            {% if request.user.is_authenticated %}
             <button class="px-5 py-2 rounded-xl text-xs font-label font-semibold bg-gradient-to-r from-primary to-primary-container text-white hover:opacity-95 transition-opacity shadow-sm flex items-center gap-1.5 cursor-pointer" onclick="postNewComment()">
               <span class="material-symbols-outlined text-sm">send</span>
               <span>Post Comment</span>
             </button>
+            {% else %}
+            <a class="px-5 py-2 rounded-xl text-xs font-label font-semibold bg-primary text-white" href="/auth.html">Sign in to comment</a>
+            {% endif %}
           </div>
         </div>
 
         <!-- Threaded Reader Comments -->
-        <div class="space-y-6" id="comments-container">
+        <div class="space-y-6" id="comments-container" data-can-reply="{% if request.user.is_authenticated %}true{% else %}false{% endif %}">
+          {% for comment in comments %}
+          {% include 'blog/scriptspace/partials/comment_thread.html' with comment=comment %}
+          {% empty %}
+          <p class="py-8 text-center text-sm text-secondary">No comments yet. Start the discussion.</p>
+          {% endfor %}
+          {% comment %}
           <!-- Comment 1 -->
           <div class="bg-surface-container-lowest rounded-xl p-6 transition-all hover:bg-surface-container-low/50">
             <div class="flex items-start justify-between gap-4">
@@ -405,11 +388,21 @@
               <button class="hover:text-primary transition-colors font-medium cursor-pointer">Reply</button>
             </div>
           </div>
+          {% endcomment %}
         </div>
       </section>
+      {% else %}
+      <section class="mx-auto w-full max-w-3xl px-6 py-24 text-center">
+        <p class="font-label text-xs font-semibold uppercase tracking-widest text-secondary">ScriptSpace Reader</p>
+        <h1 class="mt-3 font-headline text-3xl font-semibold">No manuscript selected</h1>
+        <p class="mt-3 text-sm text-secondary">Choose a published work from the discovery page to read it here.</p>
+        <a class="mt-6 inline-flex rounded-lg bg-primary px-5 py-2.5 font-label text-sm font-semibold text-white" href="/">Browse published works</a>
+      </section>
+      {% endif %}
     </div>
   </main>
 
+  {% comment %}
   <!-- Contact Author Modal -->
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200" id="contact-modal">
     <div class="bg-surface-container-lowest rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl transform transition-transform duration-200 scale-95" id="modal-card">
@@ -454,6 +447,7 @@
       </form>
     </div>
   </div>
+  {% endcomment %}
 
   <footer class="w-full bg-surface-container-lowest mt-20">
     <div class="max-w-7xl mx-auto px-6 lg:px-12 py-12 flex flex-col md:flex-row items-center justify-between gap-6">

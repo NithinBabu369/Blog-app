@@ -1,0 +1,33 @@
+<article class="rounded-xl bg-surface-container-lowest p-5 sm:p-6" data-comment-id="{{ comment.pk }}">
+  <div class="flex items-center gap-3">
+    {% if comment.author_photo_url %}
+      <img class="h-9 w-9 shrink-0 rounded-full object-cover" src="{{ comment.author_photo_url }}" alt="{{ comment.author.username }} profile photo">
+    {% else %}
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-container-high text-xs font-label font-semibold text-on-surface">{{ comment.author.get_full_name|default:comment.author.username|first|upper }}</span>
+    {% endif %}
+    <div class="min-w-0">
+      <span class="block font-label text-sm font-semibold text-on-surface">{{ comment.author.get_full_name|default:comment.author.username }}</span>
+      <time class="mt-0.5 block text-[11px] font-label text-on-surface-variant" datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"M j, Y · g:i a" }}</time>
+    </div>
+  </div>
+  <p class="mt-4 whitespace-pre-wrap text-sm font-body leading-relaxed text-on-surface">{{ comment.content }}</p>
+  {% if request.user.is_authenticated %}
+    <button class="reply-toggle mt-3 inline-flex items-center gap-1 text-xs font-label font-semibold text-primary hover:underline" type="button" aria-expanded="false">
+      <span class="material-symbols-outlined text-sm">reply</span>Reply
+    </button>
+    <form class="reply-form mt-3 hidden space-y-2" data-parent-id="{{ comment.pk }}">
+      <textarea class="reply-input w-full resize-y rounded-lg bg-surface-container-low p-3 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20" rows="2" maxlength="5000" placeholder="Write a reply..." required></textarea>
+      <div class="flex justify-end gap-2">
+        <button class="reply-cancel rounded-lg px-3 py-1.5 text-xs font-label text-secondary hover:bg-surface-container-low" type="button">Cancel</button>
+        <button class="rounded-lg bg-primary px-3 py-1.5 text-xs font-label font-semibold text-white hover:opacity-90" type="submit">Reply</button>
+      </div>
+    </form>
+  {% endif %}
+  {% if comment.replies.all %}
+    <div class="mt-4 space-y-3 border-l-2 border-surface-container-highest pl-3 sm:pl-5">
+      {% for reply in comment.replies.all %}
+        {% include 'blog/scriptspace/partials/comment_thread.html' with comment=reply %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</article>

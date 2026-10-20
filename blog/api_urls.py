@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from .views import (
     PostViewSet,
+    DraftViewSet,
     CategoryViewSet,
     CommentViewSet,
     register_api,
@@ -16,6 +17,12 @@ router = DefaultRouter()
 router.register(
     'posts',
     PostViewSet
+)
+
+router.register(
+    'drafts',
+    DraftViewSet,
+    basename='draft'
 )
 
 router.register(
