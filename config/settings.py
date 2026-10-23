@@ -30,7 +30,9 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
         "ALLOWED_HOSTS",
-        "localhost,127.0.0.1"
+        "localhost,127.0.0.1",
+        'scriptspace-1387.onrender.com',
+        '.onrender.com'
     ).split(",")
     if host.strip()
 ]
@@ -173,4 +175,5 @@ LOGIN_REDIRECT_URL = '/'
 
 LOGIN_URL = '/accounts/login/'
 
+CSRF_TRUSTED_ORIGINS = ['https://scriptspace-1387.onrender.com']
 CORS_ALLOW_ALL_ORIGINS = True
