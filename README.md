@@ -222,3 +222,4 @@ gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
 ### Running the application
 
 Just run the bat file and visit  http://127.0.0.1:8000
+___________________________________________________________
