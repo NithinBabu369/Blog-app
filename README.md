@@ -2,7 +2,7 @@
 
 ScriptSpace is a Django-based blogging platform built for writers of stories, screenplays, and treatments. It combines manuscript publishing, drafting, category management, author profiles, nested comments, and Django REST Framework APIs with image-to-text OCR powered by FastAPI.
 
----
+------------------------------------
 
 ## Features
 
