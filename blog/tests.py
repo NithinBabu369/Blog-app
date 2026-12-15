@@ -1,5 +1,6 @@
 import json
 from unittest.mock import patch
+from django.contrib.staticfiles.storage import staticfiles_storage
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase
