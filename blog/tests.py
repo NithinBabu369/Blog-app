@@ -152,7 +152,7 @@ class BlogWorkflowTests(TestCase):
 			self.assertEqual(response.status_code, 200, page)
 			self.assertContains(
 				response,
-				'/static/blog/scriptspace/css/scriptspace.css'
+				staticfiles_storage.url("blog/scriptspace/css/scriptspace.css")
 			)
 
 		dashboard_response = self.client.get('/dashboard.html')
